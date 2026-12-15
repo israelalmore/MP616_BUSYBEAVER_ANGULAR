@@ -23,7 +23,10 @@ describe('Login', () => {
     await fixture.whenStable();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    sessionStorage.clear();
+  });
 
   it('should create', () => {
     expect(component).toBeTruthy();

@@ -1,1 +1,5 @@
-<span aria-hidden="true">{{ initials() }}</span>
+@if (showImage()) {
+  <img [src]="normalizedSrc()" [alt]="alt()" (error)="handleImageError()" />
+} @else {
+  <span aria-hidden="true">{{ initials() }}</span>
+}

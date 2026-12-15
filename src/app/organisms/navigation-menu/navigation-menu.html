@@ -2,4 +2,7 @@
   <a routerLink="/login">Acceso</a>
   <a routerLink="/registry">Lista de enfermeros</a>
   <a routerLink="/search">Buscar</a>
+  @if (auth.isLoggedIn()) {
+    <a routerLink="/profile">Mi perfil</a>
+  }
 </nav>

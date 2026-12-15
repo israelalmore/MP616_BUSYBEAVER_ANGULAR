@@ -35,6 +35,23 @@ export class BackendService {
     );
   }
 
+  getNurseByUsername(username: string): Observable<Nurse> {
+    const configurationError = this.getConfigurationError();
+    if (configurationError) return throwError(() => configurationError);
+
+    const normalized = username.trim();
+    if (!normalized) {
+      return throwError(() => new Error('No hay ninguna enfermera autenticada.'));
+    }
+
+    return this.http
+      .get<NurseRecord>(`${this.apiUrl}/nurse/name/${encodeURIComponent(normalized)}`)
+      .pipe(
+        map((record) => new Nurse(record)),
+        catchError((error: unknown) => throwError(() => this.toUserError(error))),
+      );
+  }
+
   private get apiUrl(): string {
     return this.config.apiBaseUrl.replace(/\/+$/, '');
   }
