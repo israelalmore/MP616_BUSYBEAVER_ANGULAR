@@ -1,11 +1,12 @@
 import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, map, Observable, tap, throwError } from 'rxjs';
+import { catchError, map, Observable, throwError } from 'rxjs';
 import { BACKEND_CONFIG } from './backend-config';
 import { Nurse, NurseRecord } from '../models/nurse';
 
-interface AuthResponse {
-  access_token: string;
+interface SymfonyLoginResponse {
+  success: boolean;
+  message: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -17,20 +18,18 @@ export class BackendService {
     'id,name,username,email,status,profile_image,created_at,updated_at';
   private readonly tokenKey = 'busy-beaver-access-token';
 
-  login(email: string, password: string): Observable<void> {
-    const configurationError = this.getConfigurationError();
-    if (configurationError) return throwError(() => configurationError);
+  login(username: string, password: string): Observable<void> {
+    const baseUrl = (this.config.symfonyUrl ?? '').replace(/\/$/, '');
 
     return this.http
-      .post<AuthResponse>(
-        `${this.config.supabaseUrl}/auth/v1/token?grant_type=password`,
-        { email, password },
-        { headers: this.headers() },
-      )
+      .post<SymfonyLoginResponse>(`${baseUrl}/nurse/login`, { username, password })
       .pipe(
-        tap(({ access_token }) => sessionStorage.setItem(this.tokenKey, access_token)),
-        map(() => undefined),
-        catchError((error: unknown) => throwError(() => this.toUserError(error, true))),
+        map((response) => {
+          if (!response.success) {
+            throw new Error(response.message || 'Credenciales incorrectas.');
+          }
+        }),
+        catchError((error: unknown) => throwError(() => this.toSymfonyLoginError(error))),
       );
   }
 
@@ -79,15 +78,32 @@ export class BackendService {
     return null;
   }
 
-  private toUserError(error: unknown, isLogin = false): Error {
+  private toSymfonyLoginError(error: unknown): Error {
+    if (!(error instanceof HttpErrorResponse)) {
+      return error instanceof Error ? error : new Error('Ocurrió un error inesperado.');
+    }
+    if (error.status === 0) {
+      return new Error(
+        'No se pudo conectar con el servidor Symfony. Comprueba que está arrancado.',
+      );
+    }
+    if (error.status === 400 || error.status === 401) {
+      return new Error(this.errorMessage(error.error) || 'Credenciales incorrectas.');
+    }
+    if (error.status >= 500) {
+      return new Error('El servidor no está disponible en este momento. Inténtalo más tarde.');
+    }
+
+    const message = this.errorMessage(error.error);
+    return new Error(message || `La solicitud de inicio de sesión falló (HTTP ${error.status}).`);
+  }
+
+  private toUserError(error: unknown): Error {
     if (!(error instanceof HttpErrorResponse)) {
       return error instanceof Error ? error : new Error('Ocurrió un error inesperado.');
     }
     if (error.status === 0) {
       return new Error('No se pudo conectar con Supabase. Comprueba tu conexión e inténtalo de nuevo.');
-    }
-    if (isLogin && (error.status === 400 || error.status === 401)) {
-      return new Error('Correo o contraseña incorrectos.');
     }
     if (error.status === 403) {
       return new Error('Supabase denegó el acceso. Comprueba las políticas de seguridad RLS.');

@@ -1,27 +1,45 @@
-import { Component, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { finalize } from 'rxjs';
+import { BackendService } from '../../core/backend.service';
+import { LoginCredentials } from '../../models/login-credentials';
 import { LoginForm } from '../../organisms/login-form/login-form';
 import { PageLayout } from '../../templates/page-layout/page-layout';
 
 @Component({
-  imports: [LoginForm, PageLayout, ReactiveFormsModule],
+  imports: [LoginForm, PageLayout],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',
 })
 export class Login {
-  private readonly validCredentials = { email: 'enfermera@busybeaver.test', password: 'Salud123!' };
-  protected readonly demoCredentials = [{ label: 'Usuario', value: this.validCredentials.email }, { label: 'Contraseña', value: this.validCredentials.password }];
-  protected readonly form = new FormGroup({
-    email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
-    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-  });
-  protected readonly loginResult = signal<'success' | 'error' | null>(null);
+  private readonly backendService = inject(BackendService);
+  private readonly router = inject(Router);
 
-  protected login(): void {
-    this.form.markAllAsTouched();
-    const { email, password } = this.form.getRawValue();
-    const valid = email.trim().toLowerCase() === this.validCredentials.email && password === this.validCredentials.password;
-    this.loginResult.set(valid ? 'success' : 'error');
+  protected readonly credentials = new LoginCredentials();
+  protected readonly isSubmitting = signal(false);
+  protected readonly errorMessage = signal<string | null>(null);
+
+  protected login(credentials: LoginCredentials): void {
+    if (this.isSubmitting()) return;
+
+    this.errorMessage.set(null);
+    this.isSubmitting.set(true);
+
+    this.backendService
+      .login(credentials.username.trim(), credentials.password)
+      .pipe(finalize(() => this.isSubmitting.set(false)))
+      .subscribe({
+        next: () => {
+          void this.router.navigateByUrl('/registry');
+        },
+        error: (error: unknown) => {
+          this.errorMessage.set(
+            error instanceof Error
+              ? error.message
+              : 'No se pudo iniciar sesión. Revisa el usuario y la contraseña.',
+          );
+        },
+      });
   }
 }

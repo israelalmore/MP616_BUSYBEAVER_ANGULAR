@@ -1,18 +1,30 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
-import { Login } from './login';
+import { of, throwError } from 'rxjs';
 import { routes } from '../../app.routes';
+import { BackendService } from '../../core/backend.service';
+import { Login } from './login';
 
 describe('Login', () => {
   let component: Login;
   let fixture: ComponentFixture<Login>;
+  let router: Router;
+  let backendServiceMock: { login: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
+    backendServiceMock = {
+      login: vi.fn(),
+    };
+
     await TestBed.configureTestingModule({
       imports: [Login],
-      providers: [provideRouter(routes)],
+      providers: [
+        provideRouter(routes),
+        { provide: BackendService, useValue: backendServiceMock },
+      ],
     }).compileComponents();
 
+    router = TestBed.inject(Router);
     fixture = TestBed.createComponent(Login);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -34,38 +46,55 @@ describe('Login', () => {
     expect(illustration.getAttribute('height')).toBe('255');
   });
 
-  it('shows a success message for the local demo credentials', () => {
-    const email = fixture.nativeElement.querySelector('#email') as HTMLInputElement;
+  it('authenticates via BackendService and navigates to /registry on success', async () => {
+    backendServiceMock.login.mockReturnValue(of(void 0));
+    const navigateSpy = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+
+    const username = fixture.nativeElement.querySelector('#username') as HTMLInputElement;
     const password = fixture.nativeElement.querySelector('#password') as HTMLInputElement;
 
-    email.value = 'enfermera@busybeaver.test';
-    email.dispatchEvent(new Event('input'));
+    username.value = 'nurse13';
+    username.dispatchEvent(new Event('input'));
     password.value = 'Salud123!';
     password.dispatchEvent(new Event('input'));
-    fixture.nativeElement.querySelector('button').click();
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
-      'Inicio de sesión correcto',
-    );
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(backendServiceMock.login).toHaveBeenCalledWith('nurse13', 'Salud123!');
+    expect(navigateSpy).toHaveBeenCalledWith('/registry');
   });
 
-  it.each([
-    ['', ''],
-    ['enfermera@busybeaver.test', 'incorrecta'],
-  ])('shows an error for invalid credentials (%s)', (emailValue, passwordValue) => {
-    const email = fixture.nativeElement.querySelector('#email') as HTMLInputElement;
-    const password = fixture.nativeElement.querySelector('#password') as HTMLInputElement;
-
-    email.value = emailValue;
-    email.dispatchEvent(new Event('input'));
-    password.value = passwordValue;
-    password.dispatchEvent(new Event('input'));
-    fixture.nativeElement.querySelector('button').click();
+  it('shows validation errors and does not call BackendService when fields are empty', () => {
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
-      'No se pudo iniciar sesión',
+    expect(backendServiceMock.login).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelectorAll('.field-error').length).toBe(2);
+  });
+
+  it('shows an error message when credentials are incorrect', async () => {
+    backendServiceMock.login.mockReturnValue(
+      throwError(() => new Error('Credenciales incorrectas')),
+    );
+
+    const username = fixture.nativeElement.querySelector('#username') as HTMLInputElement;
+    const password = fixture.nativeElement.querySelector('#password') as HTMLInputElement;
+
+    username.value = 'nurse13';
+    username.dispatchEvent(new Event('input'));
+    password.value = 'incorrecta';
+    password.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('.result.error')?.textContent).toContain(
+      'Credenciales incorrectas',
     );
   });
 
