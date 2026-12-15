@@ -66,8 +66,50 @@
 
         <footer class="profile-actions">
           <app-button (clicked)="logout()">Cerrar sesión</app-button>
+          <app-button variant="danger" (clicked)="openDeleteConfirmation()">
+            Darse de baja
+          </app-button>
         </footer>
       </article>
+    }
+
+    @if (confirmDeleteOpen()) {
+      <div class="modal-backdrop" (click)="closeDeleteConfirmation()">
+        <div
+          class="modal-dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-dialog-title"
+          (click)="$event.stopPropagation()"
+        >
+          <h2 id="delete-dialog-title">¿Dar de baja tu cuenta?</h2>
+          <p class="modal-description">
+            Esta acción eliminará permanentemente tu cuenta de enfermería y cerrará tu sesión
+            actual. No se puede deshacer.
+          </p>
+
+          @if (deleteError()) {
+            <p class="error" role="alert">{{ deleteError() }}</p>
+          }
+
+          <div class="modal-actions">
+            <app-button
+              variant="secondary"
+              [disabled]="deleting()"
+              (clicked)="closeDeleteConfirmation()"
+            >
+              Cancelar
+            </app-button>
+            <app-button
+              variant="danger"
+              [disabled]="deleting()"
+              (clicked)="confirmDeleteAccount()"
+            >
+              {{ deleting() ? 'Dando de baja…' : 'Confirmar baja' }}
+            </app-button>
+          </div>
+        </div>
+      </div>
     }
   </section>
 </app-page-layout>

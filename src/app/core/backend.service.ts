@@ -57,6 +57,19 @@ export class BackendService {
       );
   }
 
+  deleteNurse(id: number): Observable<void> {
+    const configurationError = this.getConfigurationError();
+    if (configurationError) return throwError(() => configurationError);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return throwError(() => new Error('Identificador de enfermera no válido.'));
+    }
+
+    return this.http.delete<void>(`${this.apiUrl}/nurse/delete/${id}`).pipe(
+      catchError((error: unknown) => throwError(() => this.toUserError(error))),
+    );
+  }
+
   private get apiUrl(): string {
     return this.config.apiBaseUrl.replace(/\/+$/, '');
   }

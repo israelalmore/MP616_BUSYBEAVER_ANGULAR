@@ -23,6 +23,9 @@ export class Profile implements OnInit {
   protected readonly nurse = signal<Nurse | null>(null);
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
+  protected readonly confirmDeleteOpen = signal(false);
+  protected readonly deleting = signal(false);
+  protected readonly deleteError = signal<string | null>(null);
 
   ngOnInit(): void {
     const username = this.auth.username();
@@ -54,5 +57,36 @@ export class Profile implements OnInit {
   protected logout(): void {
     this.auth.logout();
     void this.router.navigateByUrl('/login');
+  }
+
+  protected openDeleteConfirmation(): void {
+    this.deleteError.set(null);
+    this.confirmDeleteOpen.set(true);
+  }
+
+  protected closeDeleteConfirmation(): void {
+    if (this.deleting()) return;
+    this.confirmDeleteOpen.set(false);
+    this.deleteError.set(null);
+  }
+
+  protected confirmDeleteAccount(): void {
+    const currentNurse = this.nurse();
+    if (!currentNurse || this.deleting()) return;
+
+    this.deleting.set(true);
+    this.deleteError.set(null);
+
+    this.backend
+      .deleteNurse(currentNurse.id)
+      .pipe(finalize(() => this.deleting.set(false)))
+      .subscribe({
+        next: () => {
+          this.confirmDeleteOpen.set(false);
+          this.auth.logout();
+          void this.router.navigateByUrl('/');
+        },
+        error: (error: Error) => this.deleteError.set(error.message),
+      });
   }
 }
