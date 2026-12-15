@@ -1,8 +1,18 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, throwError } from 'rxjs';
-import { Nurse, NurseRecord } from '../models/nurse';
+import { Nurse, NurseRecord, NurseRegistrationData } from '../models/nurse';
 import { BACKEND_CONFIG } from './backend-config';
+
+export class BackendServiceError extends Error {
+  constructor(
+    message: string,
+    readonly fieldErrors: Record<string, string> = {},
+  ) {
+    super(message);
+    this.name = 'BackendServiceError';
+  }
+}
 
 interface LoginResponse {
   success: boolean;
@@ -27,6 +37,18 @@ export class BackendService {
           }
         }),
         catchError((error: unknown) => throwError(() => this.toUserError(error, true))),
+      );
+  }
+
+  registerNurse(registration: NurseRegistrationData): Observable<Nurse> {
+    const configurationError = this.getConfigurationError();
+    if (configurationError) return throwError(() => configurationError);
+
+    return this.http
+      .post<NurseRecord>(`${this.apiUrl}/nurse`, registration)
+      .pipe(
+        map((record) => new Nurse(record)),
+        catchError((error: unknown) => throwError(() => this.toUserError(error, false, true))),
       );
   }
 
@@ -80,7 +102,7 @@ export class BackendService {
       : new Error('Falta configurar la URL de Symfony en los archivos de entorno.');
   }
 
-  private toUserError(error: unknown, isLogin = false): Error {
+  private toUserError(error: unknown, isLogin = false, preserveServerMessage = false): Error {
     if (!(error instanceof HttpErrorResponse)) {
       return error instanceof Error ? error : new Error('Ocurrió un error inesperado.');
     }
@@ -93,16 +115,36 @@ export class BackendService {
       return new Error('Nombre de usuario o contraseña incorrectos.');
     }
     if (error.status >= 500) {
-      return new Error('Symfony o la base de datos no están disponibles en este momento.');
+      const message = preserveServerMessage ? this.errorMessage(error.error) : null;
+      return new BackendServiceError(
+        message || 'Symfony o la base de datos no están disponibles en este momento.',
+        this.fieldErrors(error.error),
+      );
     }
 
     const message = this.errorMessage(error.error);
-    return new Error(message || `La solicitud a Symfony falló (HTTP ${error.status}).`);
+    return new BackendServiceError(
+      message || `La solicitud a Symfony falló (HTTP ${error.status}).`,
+      this.fieldErrors(error.error),
+    );
   }
 
   private errorMessage(body: unknown): string | null {
     if (typeof body !== 'object' || body === null) return null;
     const candidate = body as { message?: unknown };
     return typeof candidate.message === 'string' ? candidate.message : null;
+  }
+
+  private fieldErrors(body: unknown): Record<string, string> {
+    if (typeof body !== 'object' || body === null || !('errors' in body)) return {};
+
+    const errors = body.errors;
+    if (typeof errors !== 'object' || errors === null) return {};
+
+    return Object.fromEntries(
+      Object.entries(errors).filter(
+        (entry): entry is [string, string] => typeof entry[1] === 'string',
+      ),
+    );
   }
 }
