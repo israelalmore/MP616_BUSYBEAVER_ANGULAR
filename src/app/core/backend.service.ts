@@ -6,6 +6,7 @@ import { BACKEND_CONFIG } from './backend-config';
 
 interface LoginResponse {
   success: boolean;
+  message?: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -20,7 +21,11 @@ export class BackendService {
     return this.http
       .post<LoginResponse>(`${this.apiUrl}/nurse/login`, { username, password })
       .pipe(
-        map(() => undefined),
+        map((response) => {
+          if (!response.success) {
+            throw new Error(response.message || 'Nombre de usuario o contraseña incorrectos.');
+          }
+        }),
         catchError((error: unknown) => throwError(() => this.toUserError(error, true))),
       );
   }
@@ -67,7 +72,9 @@ export class BackendService {
       return error instanceof Error ? error : new Error('Ocurrió un error inesperado.');
     }
     if (error.status === 0) {
-      return new Error('No se pudo conectar con Symfony. Comprueba que el servidor esté activo en 127.0.0.1:8000.');
+      return new Error(
+        'No se pudo conectar con Symfony. Comprueba que el servidor esté activo en 127.0.0.1:8000.',
+      );
     }
     if (isLogin && error.status === 401) {
       return new Error('Nombre de usuario o contraseña incorrectos.');

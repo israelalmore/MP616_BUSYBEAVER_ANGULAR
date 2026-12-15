@@ -1,14 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { BackendService } from '../../core/backend.service';
+import { LoginCredentials } from '../../models/login-credentials';
 import { LoginForm } from '../../organisms/login-form/login-form';
 import { PageLayout } from '../../templates/page-layout/page-layout';
 
 @Component({
-  imports: [LoginForm, PageLayout, ReactiveFormsModule, RouterLink],
+  imports: [LoginForm, PageLayout],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',
@@ -16,35 +16,33 @@ import { PageLayout } from '../../templates/page-layout/page-layout';
 export class Login {
   private readonly auth = inject(AuthService);
   private readonly backend = inject(BackendService);
-  protected readonly form = new FormGroup({
-    username: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-  });
-  protected readonly loginResult = signal<'success' | 'error' | null>(null);
-  protected readonly loginError = signal<string | null>(null);
-  protected readonly loading = signal(false);
+  private readonly router = inject(Router);
 
-  protected login(): void {
-    this.form.markAllAsTouched();
-    if (this.form.invalid || this.loading()) return;
+  protected readonly credentials = new LoginCredentials();
+  protected readonly isSubmitting = signal(false);
+  protected readonly errorMessage = signal<string | null>(null);
 
-    const { username, password } = this.form.getRawValue();
-    const normalizedUsername = username.trim();
-    this.loginResult.set(null);
-    this.loginError.set(null);
-    this.loading.set(true);
+  protected login(credentials: LoginCredentials): void {
+    if (this.isSubmitting()) return;
+
+    const normalizedUsername = credentials.username.trim();
+    this.errorMessage.set(null);
+    this.isSubmitting.set(true);
 
     this.backend
-      .login(normalizedUsername, password)
-      .pipe(finalize(() => this.loading.set(false)))
+      .login(normalizedUsername, credentials.password)
+      .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => {
           this.auth.setSession(normalizedUsername);
-          this.loginResult.set('success');
+          void this.router.navigateByUrl('/profile');
         },
-        error: (error: Error) => {
-          this.loginError.set(error.message);
-          this.loginResult.set('error');
+        error: (error: unknown) => {
+          this.errorMessage.set(
+            error instanceof Error
+              ? error.message
+              : 'No se pudo iniciar sesión. Revisa el usuario y la contraseña.',
+          );
         },
       });
   }

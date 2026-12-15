@@ -1,9 +1,38 @@
-<form [formGroup]="form()" (ngSubmit)="submitted.emit()">
+<form #loginForm="ngForm" (ngSubmit)="submit(loginForm)" novalidate>
   <app-label forId="username" text="Nombre de usuario" />
-  <input id="username" type="text" autocomplete="username" formControlName="username" />
+  <input
+    id="username"
+    name="username"
+    type="text"
+    autocomplete="username"
+    required
+    [(ngModel)]="credentials().username"
+    #usernameControl="ngModel"
+    [attr.aria-invalid]="usernameControl.invalid && (usernameControl.touched || loginForm.submitted) ? true : null"
+  />
+  @if (usernameControl.invalid && (usernameControl.touched || loginForm.submitted)) {
+    <p class="field-error" role="alert">El nombre de usuario es obligatorio.</p>
+  }
+
   <app-label forId="password" text="Contraseña" />
-  <input id="password" type="password" autocomplete="current-password" formControlName="password" />
-  <button type="submit" [disabled]="loading()">{{ loading() ? 'Comprobando…' : 'Entrar' }}</button>
+  <input
+    id="password"
+    name="password"
+    type="password"
+    autocomplete="current-password"
+    required
+    [(ngModel)]="credentials().password"
+    #passwordControl="ngModel"
+    [attr.aria-invalid]="passwordControl.invalid && (passwordControl.touched || loginForm.submitted) ? true : null"
+  />
+  @if (passwordControl.invalid && (passwordControl.touched || loginForm.submitted)) {
+    <p class="field-error" role="alert">La contraseña es obligatoria.</p>
+  }
+
+  <button type="submit" [disabled]="isSubmitting()">
+    {{ isSubmitting() ? 'Comprobando…' : 'Entrar' }}
+  </button>
 </form>
-@if (result() === 'success') { <p class="result success" role="status">Inicio de sesión correcto.</p> }
-@if (result() === 'error') { <p class="result error" role="alert">{{ resultMessage() || 'No se pudo iniciar sesión.' }}</p> }
+@if (errorMessage()) {
+  <p class="result error" role="alert">{{ errorMessage() }}</p>
+}
