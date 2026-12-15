@@ -9,6 +9,13 @@ export interface NurseRecord {
   updatedAt: string | null;
 }
 
+export interface NurseRegistrationData {
+  name: string;
+  username: string;
+  email: string;
+  password: string;
+}
+
 export class Nurse {
   readonly id: number;
   readonly name: string;

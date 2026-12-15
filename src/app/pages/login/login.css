@@ -9,6 +9,9 @@ h1 { margin: 0; color: #173c4a; font-size: 29px; font-weight: 600; }
 .profile-redirect { margin: 14px 0 0; }
 .profile-redirect a { color: #287c68; font-size: 14px; font-weight: 600; text-decoration: none; }
 .profile-redirect a:hover { text-decoration: underline; }
+.register-redirect { margin: 14px 0 0; color: #637a72; font-size: 13px; }
+.register-redirect a { color: #287c68; font-weight: 600; text-decoration: none; }
+.register-redirect a:hover { text-decoration: underline; }
 @media (max-width: 768px) {
   .login-card { grid-template-columns: 1fr; gap: 24px; padding: 24px; }
   .login-illustration { min-height: 0; padding: 16px; }

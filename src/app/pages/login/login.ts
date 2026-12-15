@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { BackendService } from '../../core/backend.service';
@@ -8,7 +8,7 @@ import { LoginForm } from '../../organisms/login-form/login-form';
 import { PageLayout } from '../../templates/page-layout/page-layout';
 
 @Component({
-  imports: [LoginForm, PageLayout],
+  imports: [LoginForm, PageLayout, RouterLink],
   selector: 'app-login',
   styleUrl: './login.css',
   templateUrl: './login.html',
