@@ -4,8 +4,13 @@
       <div class="heading-copy"><p class="eyebrow">REGISTRO DEL PERSONAL</p><h1 id="registry-title">Equipo de enfermería</h1><p class="intro">Consulta los profesionales registrados y sus especialidades.</p></div>
       <img class="team-illustration" src="/assets/images/equipo-enfermeria.webp" alt="Ilustración de un equipo diverso de cinco profesionales de enfermería con carpetas y fichas digitales" width="396" height="274">
     </div>
-    <div class="list-summary"><span class="summary-icon"><app-icon name="users" /></span><span><strong>{{ nurses.length }}</strong> profesionales registrados</span><span class="summary-divider"></span><span>{{ favoriteCount() }} favoritos</span></div>
+    <div class="list-summary"><span class="summary-icon"><app-icon name="users" /></span><span><strong>{{ nurses().length }}</strong> profesionales registrados</span><span class="summary-divider"></span><span>{{ favoriteCount() }} favoritos</span></div>
     @if (favoriteCount() > 0) { <p class="status" role="status">{{ favoriteCount() }} {{ favoriteCount() === 1 ? 'profesional guardado' : 'profesionales guardados' }} en favoritos.</p> }
-    <app-nurse-list-organism [nurses]="nurses" [favorites]="favorites()" (favoriteToggled)="toggleFavorite($event)" />
+    @if (loading()) { <p class="status" role="status">Cargando profesionales…</p> }
+    @if (loadError()) { <p class="empty" role="alert">{{ loadError() }}</p> }
+    @if (!loading() && !loadError()) {
+      @if (nurses().length === 0) { <p class="status">No hay profesionales registrados.</p> }
+      <app-nurse-list-organism [nurses]="nurses()" [favorites]="favorites()" (favoriteToggled)="toggleFavorite($event)" />
+    }
   </section>
 </app-page-layout>
