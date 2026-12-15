@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { routes } from '../../app.routes';
 import { Search } from './search';
@@ -6,6 +8,17 @@ import { Search } from './search';
 describe('Search', () => {
   let fixture: ComponentFixture<Search>;
   let element: HTMLElement;
+  let http: HttpTestingController;
+
+  const nurses = [
+    { id: 1, name: 'María García', username: 'maria', email: 'maria@example.com', status: 'active', profileImage: null, createdAt: null, updatedAt: null },
+    { id: 2, name: 'Carlos Ruiz', username: 'carlos', email: 'carlos@example.com', status: 'active', profileImage: null, createdAt: null, updatedAt: null },
+    { id: 3, name: 'Marta López', username: 'marta', email: 'marta@example.com', status: 'active', profileImage: null, createdAt: null, updatedAt: null },
+    { id: 4, name: 'Lucía Fernández', username: 'lucia', email: 'lucia@example.com', status: 'active', profileImage: null, createdAt: null, updatedAt: null },
+    { id: 5, name: 'Mario Sánchez', username: 'mario', email: 'mario@example.com', status: 'active', profileImage: null, createdAt: null, updatedAt: null },
+    { id: 6, name: 'Javier Torres', username: 'javier', email: 'javier@example.com', status: 'active', profileImage: null, createdAt: null, updatedAt: null },
+    { id: 7, name: 'Ana Gómez', username: 'ana', email: 'ana@example.com', status: 'active', profileImage: null, createdAt: null, updatedAt: null },
+  ];
 
   const searchFor = (term: string) => {
     const input = element.querySelector('input') as HTMLInputElement;
@@ -21,13 +34,18 @@ describe('Search', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Search],
-      providers: [provideRouter(routes)],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
     }).compileComponents();
 
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(Search);
     element = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
+    http.expectOne('http://127.0.0.1:8000/nurse/index').flush(nurses);
+    fixture.detectChanges();
   });
+
+  afterEach(() => http.verify());
 
   it('renders the icons and a link back to Home', () => {
     const illustration = element.querySelector('img') as HTMLImageElement;

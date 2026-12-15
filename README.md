@@ -1,8 +1,8 @@
 # Busy Beaver
 
-Busy Beaver is a small Angular web application for managing healthcare staff data. It lets users browse the nursing team, log in, and search nurses by name. It was built as a team project for module MP616 (DAW 2).
+Busy Beaver is an Angular web application for managing healthcare staff data. It lets users browse the nursing team, log in, and search nurses by name. It was built as a team project for module MP616 (DAW 2).
 
-All data is local mock data: the app has no backend or database.
+The frontend calls the Symfony API at `http://127.0.0.1:8000`; Symfony reads and writes nurse data in the shared Supabase PostgreSQL database through Doctrine. The browser does not connect to Supabase directly.
 
 ## Prerequisites
 
@@ -23,7 +23,11 @@ npm ci
 npx ng serve
 ```
 
+Start the Symfony API first and ensure its database connection to Supabase is configured. The Angular app expects `GET /nurse/index` and `POST /nurse/login` at `http://127.0.0.1:8000`.
+
 Then open <http://localhost:4200> in your browser. The page reloads automatically when you change a source file. Press `Ctrl+C` in the terminal to stop the server.
+
+The API base URL is configured in `src/environments/environment.ts` and `src/environments/environment.development.ts`. Change `apiBaseUrl` there if Symfony runs on a different host or port. Symfony must allow CORS requests from the Angular origin.
 
 ## Build
 
@@ -46,13 +50,13 @@ This runs the unit tests with [Vitest](https://vitest.dev/). To keep the tests r
 | Route       | Screen      | Description                                                                         |
 | ----------- | ----------- | ----------------------------------------------------------------------------------- |
 | `/`         | Home        | Landing page with the main menu that links to every other screen.                   |
-| `/registry` | Nurse list  | Lists the registered nurses and their specialties; nurses can be marked as favorites. |
-| `/login`    | Login       | Login form with email and password validation and a success/error message.         |
-| `/search`   | Search      | Searches nurses by name (case and accent insensitive); searching `Mar` returns 3 results. |
+| `/registry` | Nurse list  | Loads registered nurses from Symfony; nurses can be marked as favorites. |
+| `/login`    | Login       | Authenticates with Symfony using a username and password. |
+| `/search`   | Search      | Searches the API-loaded nurses by name, username, or email (case and accent insensitive). |
 
 Any unknown route redirects to Home. Every screen has a link back to Home.
 
-**Demo login credentials:** `enfermera@busybeaver.test` / `Salud123!`
+For local development, use a test account configured in the Symfony database (the backend's sample account is `nurse1` / `n1pass`).
 
 ## Project structure
 
@@ -61,6 +65,7 @@ Components follow [Atomic Design](https://atomicdesign.bradfrost.com/chapter-2/)
 ```text
 src/
 ├── app/
+│   ├── core/           Symfony API service and configuration
 │   ├── atoms/          Basic UI elements: button, icon, image, input, label
 │   ├── molecules/      Groups of atoms: nurse-card, search-bar
 │   ├── organisms/      Complex sections: login-form, navigation-menu, nurse-list

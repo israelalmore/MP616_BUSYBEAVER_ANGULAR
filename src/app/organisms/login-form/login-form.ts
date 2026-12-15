@@ -9,8 +9,9 @@ import { Label } from '../../atoms/label/label';
   templateUrl: './login-form.html',
 })
 export class LoginForm {
-  readonly form = input<FormGroup>(new FormGroup({ email: new FormControl(''), password: new FormControl('') }));
+  readonly form = input<FormGroup>(new FormGroup({ username: new FormControl(''), password: new FormControl('') }));
   readonly result = input<'success' | 'error' | null>(null);
+  readonly resultMessage = input<string | null>(null);
+  readonly loading = input(false);
   readonly submitted = output<void>();
-  readonly demoCredentials = input<{ label: string; value: string }[]>([]);
 }

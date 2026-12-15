@@ -5,11 +5,9 @@ import { Icon } from '../../atoms/icon/icon';
 export interface NurseCardData {
   id: number;
   name: string;
-  surname?: string;
-  unit?: string;
-  shift?: 'Mañana' | 'Tarde' | 'Noche';
-  specialty?: string;
-  department?: string;
+  username?: string;
+  email?: string;
+  status?: string;
 }
 
 @Component({
@@ -19,7 +17,7 @@ export interface NurseCardData {
   templateUrl: './nurse-card.html',
 })
 export class NurseCard {
-  readonly nurse = input<NurseCardData>({ id: 0, name: 'Enfermero', surname: '' });
+  readonly nurse = input<NurseCardData>({ id: 0, name: 'Enfermero' });
   readonly compact = input(false);
   readonly favorite = input(false);
   readonly favoriteToggled = output<number>();
