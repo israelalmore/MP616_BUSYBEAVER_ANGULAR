@@ -1,5 +1,5 @@
 <form #loginForm="ngForm" (ngSubmit)="submit(loginForm)" novalidate>
-  <app-label forId="username" text="Usuario" />
+  <app-label forId="username" text="Nombre de usuario" />
   <input
     id="username"
     name="username"
@@ -11,7 +11,7 @@
     [attr.aria-invalid]="usernameControl.invalid && (usernameControl.touched || loginForm.submitted) ? true : null"
   />
   @if (usernameControl.invalid && (usernameControl.touched || loginForm.submitted)) {
-    <p class="field-error" role="alert">El usuario es obligatorio.</p>
+    <p class="field-error" role="alert">El nombre de usuario es obligatorio.</p>
   }
 
   <app-label forId="password" text="Contraseña" />
@@ -30,7 +30,7 @@
   }
 
   <button type="submit" [disabled]="isSubmitting()">
-    {{ isSubmitting() ? 'Entrando...' : 'Entrar' }}
+    {{ isSubmitting() ? 'Comprobando…' : 'Entrar' }}
   </button>
 </form>
 @if (errorMessage()) {

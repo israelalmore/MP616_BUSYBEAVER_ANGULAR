@@ -59,7 +59,7 @@ describe('LoginForm', () => {
     ).map((el) => el.textContent?.trim());
 
     expect(errors).toEqual([
-      'El usuario es obligatorio.',
+      'El nombre de usuario es obligatorio.',
       'La contraseña es obligatoria.',
     ]);
     expect(submittedSpy).not.toHaveBeenCalled();

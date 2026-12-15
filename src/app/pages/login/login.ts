@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
+import { AuthService } from '../../core/auth.service';
 import { BackendService } from '../../core/backend.service';
 import { LoginCredentials } from '../../models/login-credentials';
 import { LoginForm } from '../../organisms/login-form/login-form';
@@ -13,7 +14,8 @@ import { PageLayout } from '../../templates/page-layout/page-layout';
   templateUrl: './login.html',
 })
 export class Login {
-  private readonly backendService = inject(BackendService);
+  private readonly auth = inject(AuthService);
+  private readonly backend = inject(BackendService);
   private readonly router = inject(Router);
 
   protected readonly credentials = new LoginCredentials();
@@ -23,15 +25,17 @@ export class Login {
   protected login(credentials: LoginCredentials): void {
     if (this.isSubmitting()) return;
 
+    const normalizedUsername = credentials.username.trim();
     this.errorMessage.set(null);
     this.isSubmitting.set(true);
 
-    this.backendService
-      .login(credentials.username.trim(), credentials.password)
+    this.backend
+      .login(normalizedUsername, credentials.password)
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: () => {
-          void this.router.navigateByUrl('/registry');
+          this.auth.setSession(normalizedUsername);
+          void this.router.navigateByUrl('/profile');
         },
         error: (error: unknown) => {
           this.errorMessage.set(

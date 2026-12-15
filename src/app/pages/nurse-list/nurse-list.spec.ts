@@ -1,21 +1,40 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { routes } from '../../app.routes';
 import { NurseList } from './nurse-list';
 
 describe('NurseList', () => {
   let fixture: ComponentFixture<NurseList>;
+  let http: HttpTestingController;
+
+  const nurses = Array.from({ length: 6 }, (_, index) => ({
+    id: index + 1,
+    name: `Enfermera ${index + 1}`,
+    username: `nurse${index + 1}`,
+    email: `nurse${index + 1}@example.com`,
+    status: 'active',
+    profileImage: null,
+    createdAt: null,
+    updatedAt: null,
+  }));
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [NurseList],
-      providers: [provideRouter(routes)],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
     }).compileComponents();
 
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(NurseList);
+    fixture.detectChanges();
+    http.expectOne('http://127.0.0.1:8000/nurse/index').flush(nurses);
     fixture.detectChanges();
     await fixture.whenStable();
   });
+
+  afterEach(() => http.verify());
 
   it('displays every registered nurse, an icon, and navigation to Home', () => {
     const element = fixture.nativeElement as HTMLElement;
@@ -28,6 +47,7 @@ describe('NurseList', () => {
     expect(illustration.getAttribute('width')).toBe('396');
     expect(illustration.getAttribute('height')).toBe('274');
     expect(element.querySelectorAll('.nurse-card')).toHaveLength(6);
+    expect(element.textContent).toContain('nurse1');
     expect(element.querySelector('svg[role="img"]')).toBeTruthy();
     expect(element.querySelector('a[routerLink="/"]')).toBeTruthy();
   });
