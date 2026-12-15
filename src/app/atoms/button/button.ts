@@ -8,6 +8,7 @@ import { Component, input, output } from '@angular/core';
 })
 export class Button {
   readonly type = input<'button' | 'submit' | 'reset'>('button');
-  readonly variant = input<'primary' | 'link' | 'icon'>('primary');
+  readonly variant = input<'primary' | 'secondary' | 'danger' | 'link' | 'icon'>('primary');
+  readonly disabled = input(false);
   readonly clicked = output<MouseEvent>();
 }

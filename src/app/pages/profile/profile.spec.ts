@@ -98,4 +98,119 @@ describe('Profile', () => {
     expect(auth.isLoggedIn()).toBe(false);
     expect(router.url).toBe('/login');
   });
+
+  it('opens a confirmation dialog and cancels without calling delete endpoint', () => {
+    http.expectOne('http://127.0.0.1:8000/nurse/name/nurse1').flush({
+      id: 7,
+      name: 'Elena Navarro',
+      username: 'nurse1',
+      email: 'elena@hospital.org',
+      status: 'active',
+      profileImage: null,
+      createdAt: null,
+      updatedAt: null,
+    });
+    fixture.detectChanges();
+
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('.profile-actions button'),
+    ) as HTMLButtonElement[];
+    const unsubscribeButton = buttons.find((btn) => btn.textContent?.includes('Darse de baja'));
+    expect(unsubscribeButton).toBeTruthy();
+
+    unsubscribeButton!.click();
+    fixture.detectChanges();
+
+    const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement | null;
+    expect(dialog).toBeTruthy();
+
+    const cancelButton = Array.from(dialog!.querySelectorAll('button')).find((btn) =>
+      btn.textContent?.includes('Cancelar'),
+    ) as HTMLButtonElement;
+    cancelButton.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+    http.expectNone('http://127.0.0.1:8000/nurse/delete/7');
+    expect(auth.isLoggedIn()).toBe(true);
+  });
+
+  it('deletes the nurse account after confirmation, logs out, and redirects to home', async () => {
+    const router = TestBed.inject(Router);
+    http.expectOne('http://127.0.0.1:8000/nurse/name/nurse1').flush({
+      id: 7,
+      name: 'Elena Navarro',
+      username: 'nurse1',
+      email: 'elena@hospital.org',
+      status: 'active',
+      profileImage: null,
+      createdAt: null,
+      updatedAt: null,
+    });
+    fixture.detectChanges();
+
+    const unsubscribeButton = Array.from(
+      fixture.nativeElement.querySelectorAll('.profile-actions button'),
+    ).find((btn) => (btn as HTMLButtonElement).textContent?.includes('Darse de baja')) as HTMLButtonElement;
+    unsubscribeButton.click();
+    fixture.detectChanges();
+
+    const confirmButton = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="dialog"] button'),
+    ).find((btn) =>
+      (btn as HTMLButtonElement).textContent?.includes('Confirmar baja'),
+    ) as HTMLButtonElement;
+    confirmButton.click();
+    fixture.detectChanges();
+
+    const deleteRequest = http.expectOne('http://127.0.0.1:8000/nurse/delete/7');
+    expect(deleteRequest.request.method).toBe('DELETE');
+    deleteRequest.flush({ success: true, message: 'Enfermera eliminada' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(auth.isLoggedIn()).toBe(false);
+    expect(router.url).toBe('/');
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+  });
+
+  it('displays an error message and keeps the session if account deletion fails', () => {
+    http.expectOne('http://127.0.0.1:8000/nurse/name/nurse1').flush({
+      id: 7,
+      name: 'Elena Navarro',
+      username: 'nurse1',
+      email: 'elena@hospital.org',
+      status: 'active',
+      profileImage: null,
+      createdAt: null,
+      updatedAt: null,
+    });
+    fixture.detectChanges();
+
+    const unsubscribeButton = Array.from(
+      fixture.nativeElement.querySelectorAll('.profile-actions button'),
+    ).find((btn) => (btn as HTMLButtonElement).textContent?.includes('Darse de baja')) as HTMLButtonElement;
+    unsubscribeButton.click();
+    fixture.detectChanges();
+
+    const confirmButton = Array.from(
+      fixture.nativeElement.querySelectorAll('[role="dialog"] button'),
+    ).find((btn) =>
+      (btn as HTMLButtonElement).textContent?.includes('Confirmar baja'),
+    ) as HTMLButtonElement;
+    confirmButton.click();
+    fixture.detectChanges();
+
+    const deleteRequest = http.expectOne('http://127.0.0.1:8000/nurse/delete/7');
+    deleteRequest.flush(
+      { message: 'No se pudo eliminar la cuenta de enfermería.' },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    fixture.detectChanges();
+
+    expect(auth.isLoggedIn()).toBe(true);
+    expect(fixture.nativeElement.querySelector('[role="dialog"] [role="alert"]')?.textContent).toContain(
+      'No se pudo eliminar la cuenta de enfermería.',
+    );
+  });
 });
