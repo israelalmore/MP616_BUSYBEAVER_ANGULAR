@@ -16,6 +16,8 @@ export class Nurse {
   readonly email?: string;
   readonly status?: string;
   readonly profileImage?: string;
+  readonly createdAt?: string;
+  readonly updatedAt?: string;
 
   constructor(record: NurseRecord) {
     this.id = record.id;
@@ -24,5 +26,7 @@ export class Nurse {
     this.email = record.email ?? undefined;
     this.status = record.status ?? undefined;
     this.profileImage = record.profileImage ?? undefined;
+    this.createdAt = record.createdAt ?? undefined;
+    this.updatedAt = record.updatedAt ?? undefined;
   }
 }

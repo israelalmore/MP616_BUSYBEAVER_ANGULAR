@@ -90,4 +90,15 @@ describe('App', () => {
       'Gestión de datos sanitarios',
     );
   });
+
+  it('redirects /profile to /login when not logged in', async () => {
+    sessionStorage.clear();
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+
+    await router.navigateByUrl('/profile');
+    fixture.detectChanges();
+
+    expect(router.url).toBe('/login');
+  });
 });

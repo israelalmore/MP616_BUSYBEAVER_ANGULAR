@@ -1,0 +1,73 @@
+<app-page-layout>
+  <section class="profile-content" aria-labelledby="profile-title">
+    @if (loading()) {
+      <p class="status" role="status">Cargando perfil de enfermería…</p>
+    }
+
+    @if (loadError()) {
+      <p class="error" role="alert">{{ loadError() }}</p>
+    }
+
+    @if (!loading() && !loadError() && nurse(); as currentNurse) {
+      <article class="profile-card">
+        <header class="profile-header">
+          <app-image
+            class="profile-avatar"
+            [src]="currentNurse.profileImage"
+            [alt]="'Foto de perfil de ' + currentNurse.name"
+            [initials]="initials(currentNurse.name)"
+          />
+          <div class="profile-heading">
+            <p class="eyebrow">PERFIL DE ENFERMERÍA</p>
+            <h1 id="profile-title">{{ currentNurse.name }}</h1>
+            @if (currentNurse.username) {
+              <p class="username">@{{ currentNurse.username }}</p>
+            }
+          </div>
+          @if (currentNurse.status) {
+            <span [appStatusBadge]="currentNurse.status">{{ currentNurse.status }}</span>
+          }
+        </header>
+
+        <dl class="profile-details">
+          <div class="detail-item">
+            <dt>ID</dt>
+            <dd>{{ currentNurse.id }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Nombre completo</dt>
+            <dd>{{ currentNurse.name }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Nombre de usuario</dt>
+            <dd>{{ currentNurse.username || 'No especificado' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Correo electrónico</dt>
+            <dd>{{ currentNurse.email || 'No especificado' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Estado</dt>
+            <dd>{{ currentNurse.status || 'No especificado' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Imagen de perfil</dt>
+            <dd>{{ currentNurse.profileImage || 'Sin imagen asignada' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Fecha de alta</dt>
+            <dd>{{ currentNurse.createdAt || 'No disponible' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Última actualización</dt>
+            <dd>{{ currentNurse.updatedAt || 'No disponible' }}</dd>
+          </div>
+        </dl>
+
+        <footer class="profile-actions">
+          <app-button (clicked)="logout()">Cerrar sesión</app-button>
+        </footer>
+      </article>
+    }
+  </section>
+</app-page-layout>
