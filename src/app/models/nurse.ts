@@ -16,6 +16,14 @@ export interface NurseRegistrationData {
   password: string;
 }
 
+export interface NurseUpdateData {
+  name: string;
+  username: string;
+  email: string;
+  status: string;
+  profileImage: string | null;
+}
+
 export class Nurse {
   readonly id: number;
   readonly name: string;

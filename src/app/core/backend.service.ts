@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, Observable, throwError } from 'rxjs';
-import { Nurse, NurseRecord, NurseRegistrationData } from '../models/nurse';
+import { Nurse, NurseRecord, NurseRegistrationData, NurseUpdateData } from '../models/nurse';
 import { BACKEND_CONFIG } from './backend-config';
 
 export class BackendServiceError extends Error {
@@ -77,6 +77,20 @@ export class BackendService {
         map((record) => new Nurse(record)),
         catchError((error: unknown) => throwError(() => this.toUserError(error))),
       );
+  }
+
+  updateNurse(id: number, update: NurseUpdateData): Observable<Nurse> {
+    const configurationError = this.getConfigurationError();
+    if (configurationError) return throwError(() => configurationError);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return throwError(() => new Error('Identificador de enfermera no válido.'));
+    }
+
+    return this.http.put<NurseRecord>(`${this.apiUrl}/nurse/${id}`, update).pipe(
+      map((record) => new Nurse(record)),
+      catchError((error: unknown) => throwError(() => this.toUserError(error))),
+    );
   }
 
   deleteNurse(id: number): Observable<void> {

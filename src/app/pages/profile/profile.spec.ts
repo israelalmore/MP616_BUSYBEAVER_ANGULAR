@@ -74,6 +74,126 @@ describe('Profile', () => {
     );
   });
 
+  it('prefills the edit form, updates the nurse, and reflects the saved data', async () => {
+    http.expectOne('http://127.0.0.1:8000/nurse/name/nurse1').flush({
+      id: 7,
+      name: 'Elena Navarro',
+      username: 'nurse1',
+      email: 'elena@hospital.org',
+      status: 'active',
+      profileImage: '/images/elena.png',
+      createdAt: null,
+      updatedAt: null,
+    });
+    fixture.detectChanges();
+
+    const editButton = Array.from(fixture.nativeElement.querySelectorAll('button')).find(
+      (button) => (button as HTMLButtonElement).textContent?.includes('Editar perfil'),
+    ) as HTMLButtonElement;
+    editButton.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect((fixture.nativeElement.querySelector('#profile-name') as HTMLInputElement).value).toBe(
+      'Elena Navarro',
+    );
+    expect((fixture.nativeElement.querySelector('#profile-username') as HTMLInputElement).value).toBe(
+      'nurse1',
+    );
+    expect((fixture.nativeElement.querySelector('#profile-email') as HTMLInputElement).value).toBe(
+      'elena@hospital.org',
+    );
+    expect((fixture.nativeElement.querySelector('#profile-image') as HTMLInputElement).value).toBe(
+      '/images/elena.png',
+    );
+
+    const nameInput = fixture.nativeElement.querySelector('#profile-name') as HTMLInputElement;
+    nameInput.value = 'Elena García';
+    nameInput.dispatchEvent(new Event('input'));
+    const usernameInput = fixture.nativeElement.querySelector('#profile-username') as HTMLInputElement;
+    usernameInput.value = 'elena.garcia';
+    usernameInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const saveButton = Array.from(fixture.nativeElement.querySelectorAll('button')).find(
+      (button) => (button as HTMLButtonElement).textContent?.includes('Guardar cambios'),
+    ) as HTMLButtonElement;
+    saveButton.click();
+    fixture.detectChanges();
+
+    const updateRequest = http.expectOne('http://127.0.0.1:8000/nurse/7');
+    expect(updateRequest.request.method).toBe('PUT');
+    expect(updateRequest.request.body).toEqual({
+      name: 'Elena García',
+      username: 'elena.garcia',
+      email: 'elena@hospital.org',
+      status: 'active',
+      profileImage: '/images/elena.png',
+    });
+    updateRequest.flush({
+      id: 7,
+      name: 'Elena García',
+      username: 'elena.garcia',
+      email: 'elena@hospital.org',
+      status: 'active',
+      profileImage: '/images/elena.png',
+      createdAt: '2026-01-10 09:30:00',
+      updatedAt: '2026-12-16 15:43:00',
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Elena García');
+    expect(fixture.nativeElement.textContent).toContain('elena.garcia');
+    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
+      'Tus datos se han actualizado correctamente.',
+    );
+    expect(auth.username()).toBe('elena.garcia');
+  });
+
+  it('shows backend validation errors without leaving edit mode', () => {
+    http.expectOne('http://127.0.0.1:8000/nurse/name/nurse1').flush({
+      id: 7,
+      name: 'Elena Navarro',
+      username: 'nurse1',
+      email: 'elena@hospital.org',
+      status: 'active',
+      profileImage: null,
+      createdAt: null,
+      updatedAt: null,
+    });
+    fixture.detectChanges();
+
+    const editButton = Array.from(fixture.nativeElement.querySelectorAll('button')).find(
+      (button) => (button as HTMLButtonElement).textContent?.includes('Editar perfil'),
+    ) as HTMLButtonElement;
+    editButton.click();
+    fixture.detectChanges();
+
+    const emailInput = fixture.nativeElement.querySelector('#profile-email') as HTMLInputElement;
+    emailInput.value = 'taken@hospital.org';
+    emailInput.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const saveButton = Array.from(fixture.nativeElement.querySelectorAll('button')).find(
+      (button) => (button as HTMLButtonElement).textContent?.includes('Guardar cambios'),
+    ) as HTMLButtonElement;
+    saveButton.click();
+
+    http.expectOne('http://127.0.0.1:8000/nurse/7').flush(
+      {
+        success: false,
+        message: 'Username or email is already in use',
+        errors: { email: 'El email ya existe' },
+      },
+      { status: 400, statusText: 'Bad Request' },
+    );
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('#profile-email')).toBeTruthy();
+    expect(fixture.nativeElement.textContent).toContain('Username or email is already in use');
+    expect(fixture.nativeElement.textContent).toContain('El email ya existe');
+  });
+
   it('logs out and redirects to /login when clicking Cerrar sesión', async () => {
     const router = TestBed.inject(Router);
     http.expectOne('http://127.0.0.1:8000/nurse/name/nurse1').flush({

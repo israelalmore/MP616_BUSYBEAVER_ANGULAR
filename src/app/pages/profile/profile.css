@@ -84,6 +84,46 @@ h1 {
   margin: 24px 0;
 }
 
+.profile-edit-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.form-field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.form-field label {
+  color: #173c4a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.form-field input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #ccd9d3;
+  border-radius: 5px;
+  background: #fff;
+  color: #173c4a;
+  font: inherit;
+}
+
+.form-field input[aria-invalid='true'] {
+  border-color: #a13e35;
+}
+
+.field-error {
+  margin: 0;
+  color: #a13e35;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .detail-item {
   padding: 14px 16px;
   border-radius: 8px;
