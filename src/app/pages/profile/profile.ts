@@ -1,7 +1,7 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import { Router, RouterLink } from '@angular/router';
+import { catchError, finalize, map, of, switchMap, throwError } from 'rxjs';
 import { Button } from '../../atoms/button/button';
 import { Image } from '../../atoms/image/image';
 import { AuthService } from '../../core/auth.service';
@@ -11,7 +11,7 @@ import { Nurse, NurseUpdateData } from '../../models/nurse';
 import { PageLayout } from '../../templates/page-layout/page-layout';
 
 @Component({
-  imports: [Button, FormsModule, Image, PageLayout, StatusBadgeDirective],
+  imports: [Button, FormsModule, Image, PageLayout, RouterLink, StatusBadgeDirective],
   selector: 'app-profile',
   styleUrl: './profile.css',
   templateUrl: './profile.html',
@@ -24,6 +24,7 @@ export class Profile implements OnInit {
   protected readonly nurse = signal<Nurse | null>(null);
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
+  protected readonly hasSessionId = computed(() => this.auth.nurseId() !== null);
   protected readonly editing = signal(false);
   protected readonly saving = signal(false);
   protected readonly saveMessage = signal<string | null>(null);
@@ -41,22 +42,42 @@ export class Profile implements OnInit {
   protected readonly deleteError = signal<string | null>(null);
 
   ngOnInit(): void {
+    this.loadProfile();
+  }
+
+  protected loadProfile(): void {
     const nurseId = this.auth.nurseId();
     if (nurseId === null) {
       this.loading.set(false);
+      this.nurse.set(null);
       this.loadError.set('No se pudo identificar a la enfermera autenticada. Inicia sesión de nuevo.');
       return;
     }
 
+    this.loading.set(true);
+    this.loadError.set(null);
+
     this.backend
       .getNurseById(nurseId)
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(
+        catchError((primaryError: Error) =>
+          this.backend.getNurses().pipe(
+            map((nurses) => nurses.find((item) => item.id === nurseId) ?? null),
+            switchMap((found) => (found ? of(found) : throwError(() => primaryError))),
+            catchError(() => throwError(() => primaryError)),
+          ),
+        ),
+        finalize(() => this.loading.set(false)),
+      )
       .subscribe({
         next: (nurse) => {
           this.nurse.set(nurse);
           this.setProfileForm(nurse);
         },
-        error: (error: Error) => this.loadError.set(error.message),
+        error: (error: Error) => {
+          this.nurse.set(null);
+          this.loadError.set(error.message);
+        },
       });
   }
 

@@ -1,21 +1,177 @@
 <app-page-layout>
   <section class="content" aria-labelledby="registry-title">
     <div class="heading">
-      <div class="heading-copy"><p class="eyebrow">REGISTRO DEL PERSONAL</p><h1 id="registry-title">Equipo de enfermería</h1><p class="intro">Consulta los profesionales registrados y sus especialidades.</p></div>
-      <img class="team-illustration" src="/assets/images/equipo-enfermeria.webp" alt="Ilustración de un equipo diverso de cinco profesionales de enfermería con carpetas y fichas digitales" width="396" height="274">
+      <div class="heading-copy">
+        <p class="eyebrow">REGISTRO DEL PERSONAL</p>
+        <h1 id="registry-title">Equipo de enfermería</h1>
+        <p class="intro">Consulta los profesionales registrados, su estado y sus datos de contacto.</p>
+      </div>
+      <img
+        class="team-illustration"
+        src="/assets/images/equipo-enfermeria.webp"
+        alt="Ilustración de un equipo diverso de cinco profesionales de enfermería con carpetas y fichas digitales"
+        width="396"
+        height="274"
+      >
     </div>
-    <div class="list-summary"><span class="summary-icon"><app-icon name="users" /></span><span><strong>{{ nurses().length }}</strong> profesionales registrados</span><span class="summary-divider"></span><span>{{ favoriteCount() }} favoritos</span></div>
-    @if (favoriteCount() > 0) { <p class="status" role="status">{{ favoriteCount() }} {{ favoriteCount() === 1 ? 'profesional guardado' : 'profesionales guardados' }} en favoritos.</p> }
-    <p *ngIf="loading()" class="status" role="status">Cargando profesionales…</p>
-    <p *ngIf="loadError() as error" class="empty" role="alert">{{ error }}</p>
-    <p *ngIf="!loading() && !loadError() && nurses().length === 0" class="status">
-      No hay profesionales registrados.
-    </p>
-    <app-nurse-list-organism
-      *ngIf="!loading() && !loadError() && nurses().length > 0"
-      [nurses]="nurses()"
-      [favorites]="favorites()"
-      (favoriteToggled)="toggleFavorite($event)"
-    />
+
+    <div class="list-toolbar">
+      <div class="list-summary">
+        <span class="summary-icon"><app-icon name="users" /></span>
+        <span><strong>{{ nurses().length }}</strong> profesionales registrados</span>
+        <span class="summary-divider" aria-hidden="true"></span>
+        <span>{{ favoriteCount() }} favoritos</span>
+        @if (hasActiveFilters()) {
+          <span class="summary-divider" aria-hidden="true"></span>
+          <span class="filtered-count">Mostrando <strong>{{ filteredNurses().length }}</strong></span>
+        }
+      </div>
+
+      <div class="filter-controls" role="region" aria-label="Filtros y ordenación del equipo">
+        <div class="filter-chips" role="group" aria-label="Filtrar por estado o favoritos">
+          <button
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="statusFilter() === 'all'"
+            [attr.aria-pressed]="statusFilter() === 'all'"
+            (click)="setStatusFilter('all')"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="statusFilter() === 'active'"
+            [attr.aria-pressed]="statusFilter() === 'active'"
+            (click)="setStatusFilter('active')"
+          >
+            Activos
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="statusFilter() === 'inactive'"
+            [attr.aria-pressed]="statusFilter() === 'inactive'"
+            (click)="setStatusFilter('inactive')"
+          >
+            Inactivos
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="onlyFavorites()"
+            [attr.aria-pressed]="onlyFavorites()"
+            (click)="toggleFavoritesFilter()"
+          >
+            Solo favoritos
+          </button>
+          @if (hasActiveFilters()) {
+            <button type="button" class="clear-filters" (click)="clearFilters()">
+              Limpiar
+            </button>
+          }
+        </div>
+
+        <div class="sort-controls" role="group" aria-label="Ordenar profesionales">
+          <span class="sort-label">Ordenar:</span>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="sortField() === 'id'"
+            [attr.aria-pressed]="sortField() === 'id'"
+            (click)="setSortField('id')"
+          >
+            ID
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="sortField() === 'name'"
+            [attr.aria-pressed]="sortField() === 'name'"
+            (click)="setSortField('name')"
+          >
+            Nombre
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.is-selected]="sortField() === 'username'"
+            [attr.aria-pressed]="sortField() === 'username'"
+            (click)="setSortField('username')"
+          >
+            Usuario
+          </button>
+          <button
+            type="button"
+            class="filter-chip sort-direction"
+            [attr.aria-label]="sortDirection() === 'asc' ? 'Cambiar a orden descendente' : 'Cambiar a orden ascendente'"
+            (click)="toggleSortDirection()"
+          >
+            @if (sortDirection() === 'asc') {
+              {{ sortField() === 'id' ? '↑ Menor a mayor' : '↑ A–Z' }}
+            } @else {
+              {{ sortField() === 'id' ? '↓ Mayor a menor' : '↓ Z–A' }}
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+
+    @if (favoriteCount() > 0) {
+      <p class="status-banner" role="status">
+        {{ favoriteCount() }} {{ favoriteCount() === 1 ? 'profesional guardado' : 'profesionales guardados' }} en favoritos.
+      </p>
+    }
+
+    @if (loading()) {
+      <div class="skeleton-grid" role="status" aria-label="Cargando profesionales">
+        <span class="visually-hidden">Cargando profesionales…</span>
+        @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+          <div class="skeleton-card">
+            <div class="skeleton-row">
+              <div class="skeleton-block skeleton-avatar"></div>
+              <div class="skeleton-block skeleton-dot"></div>
+            </div>
+            <div class="skeleton-block skeleton-title"></div>
+            <div class="skeleton-block skeleton-line"></div>
+            <div class="skeleton-block skeleton-pill"></div>
+          </div>
+        }
+      </div>
+    }
+
+    @if (loadError(); as error) {
+      <p class="error-banner" role="alert">{{ error }}</p>
+    }
+
+    @if (!loading() && !loadError() && nurses().length === 0) {
+      <p class="empty-banner" role="status">No hay profesionales registrados.</p>
+    }
+
+    @if (!loading() && !loadError() && nurses().length > 0 && filteredNurses().length === 0) {
+      <div class="empty-banner empty-filtered" role="status">
+        <p>No hay profesionales que coincidan con los filtros actuales.</p>
+        <button type="button" class="clear-filters" (click)="clearFilters()">Limpiar filtros</button>
+      </div>
+    }
+
+    @if (!loading() && !loadError() && visibleNurses().length > 0) {
+      <app-nurse-list-organism
+        [nurses]="visibleNurses()"
+        [favorites]="favorites()"
+        (favoriteToggled)="toggleFavorite($event)"
+      />
+
+      @if (filteredNurses().length > visibleNurses().length || visibleCount() > 24) {
+        <div class="pagination-bar">
+          <span class="pagination-info">
+            Mostrando <strong>{{ visibleNurses().length }}</strong> de <strong>{{ filteredNurses().length }}</strong> profesionales
+          </span>
+          @if (hasMoreNurses()) {
+            <app-button variant="secondary" (clicked)="showMore()">Mostrar más</app-button>
+          }
+        </div>
+      }
+    }
   </section>
 </app-page-layout>

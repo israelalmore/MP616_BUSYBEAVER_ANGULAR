@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, map, Observable, throwError } from 'rxjs';
+import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
 import { Nurse, NurseRecord, NurseRegistrationData, NurseUpdateData } from '../models/nurse';
 import { BACKEND_CONFIG } from './backend-config';
 
@@ -17,7 +17,9 @@ export class BackendServiceError extends Error {
 interface LoginResponse {
   success: boolean;
   message?: string;
-  id?: number;
+  id?: number | string;
+  nurseId?: number | string;
+  nurse?: { id?: number | string };
 }
 
 @Injectable({ providedIn: 'root' })
@@ -32,14 +34,32 @@ export class BackendService {
     return this.http
       .post<LoginResponse>(`${this.apiUrl}/nurse/login`, { username, password })
       .pipe(
-        map((response) => {
+        switchMap((response) => {
           if (!response.success) {
-            throw new Error(response.message || 'Nombre de usuario o contraseña incorrectos.');
+            return throwError(
+              () => new Error(response.message || 'Nombre de usuario o contraseña incorrectos.'),
+            );
           }
-          if (typeof response.id !== 'number' || !Number.isInteger(response.id) || response.id <= 0) {
-            throw new Error('Symfony no devolvió un identificador de enfermera válido.');
+
+          const resolvedId = this.parsePositiveId(
+            response.id ?? response.nurseId ?? response.nurse?.id,
+          );
+          if (resolvedId !== null) {
+            return of(resolvedId);
           }
-          return response.id;
+
+          return this.getNurses().pipe(
+            map((nurses) => {
+              const normalized = username.trim().toLowerCase();
+              const match = nurses.find(
+                (nurse) => nurse.username?.trim().toLowerCase() === normalized,
+              );
+              if (!match) {
+                throw new Error('Symfony no devolvió un identificador de enfermera válido.');
+              }
+              return match.id;
+            }),
+          );
         }),
         catchError((error: unknown) => throwError(() => this.toUserError(error, true))),
       );
@@ -108,6 +128,11 @@ export class BackendService {
     return this.http.delete<void>(`${this.apiUrl}/nurse/delete/${id}`).pipe(
       catchError((error: unknown) => throwError(() => this.toUserError(error))),
     );
+  }
+
+  private parsePositiveId(value: unknown): number | null {
+    const numeric = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+    return Number.isInteger(numeric) && numeric > 0 ? numeric : null;
   }
 
   private get apiUrl(): string {

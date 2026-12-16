@@ -1,0 +1,119 @@
+<app-page-layout>
+  <section class="detail-content" aria-labelledby="nurse-detail-title">
+    <nav class="breadcrumb" aria-label="Volver">
+      <a class="back-link" routerLink="/registry">← Volver al equipo</a>
+    </nav>
+
+    @if (loading()) {
+      <article class="detail-card skeleton-profile" role="status" aria-label="Cargando perfil profesional">
+        <span class="visually-hidden">Cargando perfil profesional…</span>
+        <div class="detail-header">
+          <div class="skeleton-block skeleton-avatar"></div>
+          <div class="skeleton-heading">
+            <div class="skeleton-block skeleton-eyebrow"></div>
+            <div class="skeleton-block skeleton-name"></div>
+            <div class="skeleton-block skeleton-username"></div>
+          </div>
+          <div class="skeleton-block skeleton-badge"></div>
+        </div>
+        <div class="detail-grid">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <div class="skeleton-block skeleton-tile"></div>
+          }
+        </div>
+      </article>
+    }
+
+    @if (!loading() && loadError(); as errorMessage) {
+      <article class="state-card" role="alert">
+        <p class="eyebrow">PERFIL PROFESIONAL</p>
+        <h1 id="nurse-detail-title">No pudimos cargar este perfil</h1>
+        <p class="state-message">{{ errorMessage }}</p>
+        <div class="state-actions">
+          <app-button (clicked)="loadNurse()">Reintentar</app-button>
+          <a class="state-link-secondary" routerLink="/registry">Volver al equipo</a>
+        </div>
+      </article>
+    }
+
+    @if (!loading() && !loadError() && !nurse()) {
+      <article class="state-card" role="status">
+        <p class="eyebrow">PERFIL PROFESIONAL</p>
+        <h1 id="nurse-detail-title">Sin datos del profesional</h1>
+        <p class="state-message">No hay información disponible para este registro.</p>
+        <div class="state-actions">
+          <a class="state-link-secondary" routerLink="/registry">Volver al equipo</a>
+        </div>
+      </article>
+    }
+
+    @if (!loading() && !loadError() && nurse(); as currentNurse) {
+      <article class="detail-card">
+        <header class="detail-header">
+          <app-image
+            class="detail-avatar"
+            [src]="currentNurse.profileImage"
+            [alt]="'Foto de perfil de ' + currentNurse.name"
+            [initials]="initials(currentNurse.name)"
+          />
+          <div class="detail-heading">
+            <p class="eyebrow">PERFIL PROFESIONAL</p>
+            <h1 id="nurse-detail-title">{{ currentNurse.name }}</h1>
+            @if (currentNurse.username) {
+              <p class="username">@{{ currentNurse.username }}</p>
+            }
+          </div>
+          @if (currentNurse.status) {
+            <span [appStatusBadge]="currentNurse.status">{{ currentNurse.status }}</span>
+          }
+        </header>
+
+        <section class="details-section" aria-label="Información profesional">
+          <h2 class="section-label">Información profesional</h2>
+          <dl class="detail-grid">
+            <div class="detail-item">
+              <dt>ID</dt>
+              <dd>{{ currentNurse.id }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Nombre completo</dt>
+              <dd>{{ currentNurse.name }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Nombre de usuario</dt>
+              <dd>{{ currentNurse.username || 'No especificado' }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Correo electrónico</dt>
+              <dd>{{ currentNurse.email || 'No especificado' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="details-section" aria-label="Estado y registro">
+          <h2 class="section-label">Estado y registro</h2>
+          <dl class="detail-grid">
+            <div class="detail-item">
+              <dt>Estado</dt>
+              <dd>{{ currentNurse.status || 'No especificado' }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Fecha de alta</dt>
+              <dd>{{ currentNurse.createdAt || 'No disponible' }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Última actualización</dt>
+              <dd>{{ currentNurse.updatedAt || 'No disponible' }}</dd>
+            </div>
+          </dl>
+        </section>
+
+        @if (auth.nurseId() === currentNurse.id) {
+          <footer class="detail-actions">
+            <a class="own-profile-link" routerLink="/profile">Gestionar mi perfil</a>
+          </footer>
+        }
+      </article>
+    }
+  </section>
+</app-page-layout>

@@ -1,3 +1,46 @@
-nav { display: flex; flex-wrap: wrap; gap: 28px; }
-a { color: #49675e; font-size: 13px; text-decoration: none; }
-a:hover { color: #287c68; text-decoration: underline; }
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  color: var(--ink-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+a:hover {
+  background: var(--surface-soft);
+  color: var(--ink-primary);
+}
+
+a.is-active {
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+}
+
+a.nav-cta {
+  margin-left: 4px;
+  background: var(--accent-primary);
+  color: var(--surface-card);
+}
+
+a.nav-cta:hover {
+  background: var(--accent-hover);
+  color: var(--surface-card);
+}
+
+a.nav-cta.is-active {
+  background: var(--accent-hover);
+  color: var(--surface-card);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}

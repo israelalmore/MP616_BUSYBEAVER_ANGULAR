@@ -1,1 +1,6 @@
-label { margin-top: 5px; color: #315b4b; font-size: 12px; font-weight: 600; }
+label {
+  margin-top: 4px;
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 600;
+}

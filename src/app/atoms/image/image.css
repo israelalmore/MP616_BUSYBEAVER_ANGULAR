@@ -5,8 +5,9 @@
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: #e8f3ee;
-  color: #287c68;
+  background: var(--accent-soft);
+  color: var(--accent-primary);
+  font-family: var(--font-display);
   font-size: 14px;
   font-weight: 700;
 }

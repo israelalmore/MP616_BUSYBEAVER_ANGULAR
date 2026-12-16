@@ -63,10 +63,72 @@ describe('Profile', () => {
     expect(text).toContain('2026-02-14 12:15:00');
   });
 
+  it('shows a loading indicator while profile data is being fetched', () => {
+    const status = fixture.nativeElement.querySelector('[role="status"]');
+    expect(status?.textContent).toContain('Cargando perfil de enfermería');
+
+    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+      id: 7,
+      name: 'Elena Navarro',
+      username: 'nurse1',
+      email: 'elena@hospital.org',
+      status: 'active',
+      profileImage: null,
+      createdAt: null,
+      updatedAt: null,
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.skeleton-profile')).toBeNull();
+  });
+
+  it('shows an empty state when no nurse data is present', () => {
+    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+      id: 7,
+      name: 'Elena Navarro',
+      username: 'nurse1',
+      email: 'elena@hospital.org',
+      status: 'active',
+      profileImage: null,
+      createdAt: null,
+      updatedAt: null,
+    });
+    fixture.detectChanges();
+
+    (fixture.componentInstance as unknown as { nurse: { set: (v: null) => void } }).nurse.set(null);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.state-empty')?.textContent).toContain(
+      'Sin datos de perfil',
+    );
+  });
+
+  it('falls back to the nurse directory when /nurse/id/:id is unauthorized', () => {
+    http
+      .expectOne('http://127.0.0.1:8000/nurse/id/7')
+      .flush({ message: 'No autorizado' }, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne('http://127.0.0.1:8000/nurse/index').flush([
+      {
+        id: 7,
+        name: 'Elena Navarro',
+        username: 'nurse1',
+        email: 'elena@hospital.org',
+        status: 'active',
+        profileImage: null,
+        createdAt: null,
+        updatedAt: null,
+      },
+    ]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('h1')?.textContent).toContain('Elena Navarro');
+  });
+
   it('shows an error message if loading the profile fails', () => {
     http
       .expectOne('http://127.0.0.1:8000/nurse/id/7')
       .flush({ success: false, message: 'Enfermera no encontrada' }, { status: 404, statusText: 'Not Found' });
+    http.expectOne('http://127.0.0.1:8000/nurse/index').flush([]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(

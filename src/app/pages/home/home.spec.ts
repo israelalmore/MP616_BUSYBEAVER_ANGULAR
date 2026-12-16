@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { routes } from '../../app.routes';
 import { Home } from './home';
 
@@ -11,7 +11,7 @@ describe('Home', () => {
     }).compileComponents();
   });
 
-  it('renders the illustration and links to each destination', () => {
+  it('renders the illustration, navigation links, and quick access cards', () => {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
@@ -25,22 +25,29 @@ describe('Home', () => {
     expect(illustration.getAttribute('height')).toBe('299');
     expect(element.querySelector('svg[role="img"]')).toBeTruthy();
     expect(Array.from(element.querySelectorAll('nav a')).map((link) => link.getAttribute('href'))).toEqual([
-      '/login',
       '/registry',
       '/search',
+      '/login',
     ]);
+    expect(element.querySelectorAll('.quick-card')).toHaveLength(3);
   });
 
-  it('shows an information message after the button is clicked', () => {
+  it('navigates to /search with the entered query from the integrated search bar', async () => {
+    const router = TestBed.inject(Router);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
-    const button = fixture.nativeElement.querySelector('button') as HTMLButtonElement;
 
-    button.click();
+    const input = fixture.nativeElement.querySelector('#home-search-query') as HTMLInputElement;
+    input.value = 'Elena';
+    input.dispatchEvent(new Event('input'));
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent).toContain(
-      'Usa el menú superior para acceder a las secciones disponibles.',
-    );
+    fixture.nativeElement.querySelector('form.hero-search').dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['/search'], {
+      queryParams: { q: 'Elena' },
+    });
   });
 });
