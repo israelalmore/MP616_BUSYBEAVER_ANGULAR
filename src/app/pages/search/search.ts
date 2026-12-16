@@ -2,8 +2,9 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { BackendService } from '../../core/backend.service';
-import { NurseCard, NurseCardData } from '../../molecules/nurse-card/nurse-card';
+import { NurseCard } from '../../molecules/nurse-card/nurse-card';
 import { SearchBar } from '../../molecules/search-bar/search-bar';
+import { Nurse } from '../../models/nurse';
 import { PageLayout } from '../../templates/page-layout/page-layout';
 
 @Component({
@@ -14,7 +15,7 @@ import { PageLayout } from '../../templates/page-layout/page-layout';
 })
 export class Search implements OnInit {
   private readonly backend = inject(BackendService);
-  protected readonly nurses = signal<NurseCardData[]>([]);
+  protected readonly nurses = signal<Nurse[]>([]);
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
   protected readonly query = new FormControl('', { nonNullable: true });

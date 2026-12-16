@@ -15,7 +15,7 @@ describe('NurseList', () => {
     username: `nurse${index + 1}`,
     email: `nurse${index + 1}@example.com`,
     status: 'active',
-    profileImage: null,
+    profileImage: index === 0 ? '/images/nurse-1.png' : null,
     createdAt: null,
     updatedAt: null,
   }));
@@ -47,9 +47,26 @@ describe('NurseList', () => {
     expect(illustration.getAttribute('width')).toBe('396');
     expect(illustration.getAttribute('height')).toBe('274');
     expect(element.querySelectorAll('.nurse-card')).toHaveLength(6);
+    const profilePicture = element.querySelector('.nurse-card app-image img') as HTMLImageElement;
+    expect(profilePicture.getAttribute('src')).toBe('/images/nurse-1.png');
+    expect(profilePicture.alt).toBe('Foto de perfil de Enfermera 1');
+    const noPictureFallback = element.querySelectorAll('.nurse-card app-image span')[0];
+    expect(noPictureFallback.textContent).toBe('E2');
     expect(element.textContent).toContain('nurse1');
     expect(element.querySelector('svg[role="img"]')).toBeTruthy();
     expect(element.querySelector('a[routerLink="/"]')).toBeTruthy();
+  });
+
+  it('shows an empty state when the backend returns no nurses', () => {
+    fixture.destroy();
+    fixture = TestBed.createComponent(NurseList);
+    fixture.detectChanges();
+
+    http.expectOne('http://127.0.0.1:8000/nurse/index').flush([]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('No hay profesionales registrados.');
+    expect(fixture.nativeElement.querySelector('app-nurse-list-organism')).toBeNull();
   });
 
   it('updates the visible favorites count when a nurse is selected', () => {

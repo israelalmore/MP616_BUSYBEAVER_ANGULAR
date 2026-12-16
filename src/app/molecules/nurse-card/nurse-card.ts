@@ -1,14 +1,7 @@
 import { Component, input, output } from '@angular/core';
 import { Image } from '../../atoms/image/image';
 import { Icon } from '../../atoms/icon/icon';
-
-export interface NurseCardData {
-  id: number;
-  name: string;
-  username?: string;
-  email?: string;
-  status?: string;
-}
+import { Nurse } from '../../models/nurse';
 
 @Component({
   imports: [Icon, Image],
@@ -17,7 +10,7 @@ export interface NurseCardData {
   templateUrl: './nurse-card.html',
 })
 export class NurseCard {
-  readonly nurse = input<NurseCardData>({ id: 0, name: 'Enfermero' });
+  readonly nurse = input.required<Nurse>();
   readonly compact = input(false);
   readonly favorite = input(false);
   readonly favoriteToggled = output<number>();

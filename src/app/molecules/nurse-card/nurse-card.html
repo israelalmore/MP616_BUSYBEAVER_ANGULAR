@@ -1,12 +1,31 @@
 @if (compact()) {
   <li class="compact-card nurse-card">
-    <app-image [initials]="initials(nurse().name)" />
+    <app-image
+      [src]="nurse().profileImage"
+      [alt]="'Foto de perfil de ' + nurse().name"
+      [initials]="initials(nurse().name)"
+    />
     <div class="nurse-copy"><strong>{{ nurse().name }}</strong><span>{{ nurse().username || nurse().email }}</span></div>
     @if (nurse().status) { <span class="shift">{{ nurse().status }}</span> }
   </li>
 } @else {
   <article class="card nurse-card">
-    <div class="card-top"><app-image [initials]="initials(nurse().name)" /><button class="favorite-button" type="button" [class.is-favorite]="favorite()" [attr.aria-pressed]="favorite()" (click)="favoriteToggled.emit(nurse().id)"><app-icon name="star" /></button></div>
+    <div class="card-top">
+      <app-image
+        [src]="nurse().profileImage"
+        [alt]="'Foto de perfil de ' + nurse().name"
+        [initials]="initials(nurse().name)"
+      />
+      <button
+        class="favorite-button"
+        type="button"
+        [class.is-favorite]="favorite()"
+        [attr.aria-pressed]="favorite()"
+        (click)="favoriteToggled.emit(nurse().id)"
+      >
+        <app-icon name="star" />
+      </button>
+    </div>
     <h2>{{ nurse().name }}</h2>
     @if (nurse().username) { <p class="specialty">{{ nurse().username }}</p> }
     @if (nurse().email) { <p class="department">{{ nurse().email }}</p> }
