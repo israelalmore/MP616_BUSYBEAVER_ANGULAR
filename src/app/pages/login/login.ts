@@ -33,8 +33,8 @@ export class Login {
       .login(normalizedUsername, credentials.password)
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
-        next: () => {
-          this.auth.setSession(normalizedUsername);
+        next: (nurseId) => {
+          this.auth.setSession(normalizedUsername, nurseId);
           void this.router.navigateByUrl('/profile');
         },
         error: (error: unknown) => {

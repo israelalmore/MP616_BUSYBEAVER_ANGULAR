@@ -92,6 +92,28 @@ describe('Register', () => {
     );
   });
 
+  it('rejects usernames containing spaces before calling Symfony', async () => {
+    const values: NurseRegistrationData = {
+      name: 'Ana García',
+      username: 'ana garcia',
+      email: 'ana@example.com',
+      password: 'secure-password',
+    };
+
+    for (const [field, value] of Object.entries(values)) {
+      const input = fixture.nativeElement.querySelector(`#${field}`) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    }
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+
+    http.expectNone('http://127.0.0.1:8000/nurse');
+    expect(fixture.nativeElement.textContent).toContain('El username no puede contener espacios.');
+  });
+
   it('displays field errors returned by Symfony', () => {
     const values: NurseRegistrationData = {
       name: 'Ana García',

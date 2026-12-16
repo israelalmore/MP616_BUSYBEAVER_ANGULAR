@@ -17,6 +17,7 @@ export class BackendServiceError extends Error {
 interface LoginResponse {
   success: boolean;
   message?: string;
+  id?: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -24,7 +25,7 @@ export class BackendService {
   private readonly http = inject(HttpClient);
   private readonly config = inject(BACKEND_CONFIG);
 
-  login(username: string, password: string): Observable<void> {
+  login(username: string, password: string): Observable<number> {
     const configurationError = this.getConfigurationError();
     if (configurationError) return throwError(() => configurationError);
 
@@ -35,6 +36,10 @@ export class BackendService {
           if (!response.success) {
             throw new Error(response.message || 'Nombre de usuario o contraseña incorrectos.');
           }
+          if (typeof response.id !== 'number' || !Number.isInteger(response.id) || response.id <= 0) {
+            throw new Error('Symfony no devolvió un identificador de enfermera válido.');
+          }
+          return response.id;
         }),
         catchError((error: unknown) => throwError(() => this.toUserError(error, true))),
       );
@@ -62,17 +67,16 @@ export class BackendService {
     );
   }
 
-  getNurseByUsername(username: string): Observable<Nurse> {
+  getNurseById(id: number): Observable<Nurse> {
     const configurationError = this.getConfigurationError();
     if (configurationError) return throwError(() => configurationError);
 
-    const normalized = username.trim();
-    if (!normalized) {
-      return throwError(() => new Error('No hay ninguna enfermera autenticada.'));
+    if (!Number.isInteger(id) || id <= 0) {
+      return throwError(() => new Error('Identificador de enfermera no válido.'));
     }
 
     return this.http
-      .get<NurseRecord>(`${this.apiUrl}/nurse/name/${encodeURIComponent(normalized)}`)
+      .get<NurseRecord>(`${this.apiUrl}/nurse/id/${id}`)
       .pipe(
         map((record) => new Nurse(record)),
         catchError((error: unknown) => throwError(() => this.toUserError(error))),

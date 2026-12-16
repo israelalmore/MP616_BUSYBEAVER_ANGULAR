@@ -41,15 +41,15 @@ export class Profile implements OnInit {
   protected readonly deleteError = signal<string | null>(null);
 
   ngOnInit(): void {
-    const username = this.auth.username();
-    if (!username) {
+    const nurseId = this.auth.nurseId();
+    if (nurseId === null) {
       this.loading.set(false);
-      this.loadError.set('No hay ninguna enfermera autenticada.');
+      this.loadError.set('No se pudo identificar a la enfermera autenticada. Inicia sesión de nuevo.');
       return;
     }
 
     this.backend
-      .getNurseByUsername(username)
+      .getNurseById(nurseId)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (nurse) => {
@@ -109,7 +109,7 @@ export class Profile implements OnInit {
         next: (updatedNurse) => {
           this.nurse.set(updatedNurse);
           this.setProfileForm(updatedNurse);
-          if (updatedNurse.username) this.auth.setSession(updatedNurse.username);
+          if (updatedNurse.username) this.auth.setSession(updatedNurse.username, updatedNurse.id);
           this.editing.set(false);
           this.saveMessage.set('Tus datos se han actualizado correctamente.');
         },

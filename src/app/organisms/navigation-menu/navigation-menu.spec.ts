@@ -34,7 +34,7 @@ describe('NavigationMenu', () => {
 
     expect(element.querySelector('a[href="/profile"]')).toBeNull();
 
-    auth.setSession('nurse1');
+    auth.setSession('nurse1', 7);
     fixture.detectChanges();
 
     expect(element.querySelector('a[href="/profile"]')?.textContent).toContain('Mi perfil');

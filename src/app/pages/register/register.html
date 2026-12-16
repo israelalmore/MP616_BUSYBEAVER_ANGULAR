@@ -32,12 +32,19 @@
           autocomplete="username"
           required
           maxlength="64"
+          pattern="^\S+$"
           [(ngModel)]="registration.username"
           #usernameControl="ngModel"
           [attr.aria-invalid]="usernameControl.invalid && (usernameControl.touched || registerForm.submitted) ? true : null"
         />
         @if (usernameControl.invalid && (usernameControl.touched || registerForm.submitted)) {
-          <p class="field-error" role="alert">El usuario es obligatorio (máximo 64 caracteres).</p>
+          @if (usernameControl.hasError('required')) {
+            <p class="field-error" role="alert">El usuario es obligatorio.</p>
+          } @else if (usernameControl.hasError('maxlength')) {
+            <p class="field-error" role="alert">El usuario no puede superar los 64 caracteres.</p>
+          } @else if (usernameControl.hasError('pattern')) {
+            <p class="field-error" role="alert">El username no puede contener espacios.</p>
+          }
         } @else if (fieldErrors()['username']) {
           <p class="field-error" role="alert">{{ fieldErrors()['username'] }}</p>
         }
