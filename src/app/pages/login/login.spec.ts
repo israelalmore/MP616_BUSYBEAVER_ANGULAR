@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { routes } from '../../app.routes';
+import { AuthService } from '../../core/auth.service';
 import { Login } from './login';
 
 describe('Login', () => {
@@ -61,11 +62,12 @@ describe('Login', () => {
 
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ username: 'nurse1', password: 'n1pass' });
-    request.flush({ success: true, message: 'Credenciales correctas' });
+    request.flush({ success: true, message: 'Credenciales correctas', id: 7 });
     fixture.detectChanges();
     await fixture.whenStable();
 
     expect(navigateSpy).toHaveBeenCalledWith('/profile');
+    expect(TestBed.inject(AuthService).nurseId()).toBe(7);
   });
 
   it('shows validation errors and does not call Symfony when fields are empty', () => {
