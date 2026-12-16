@@ -1,12 +1,95 @@
 <app-page-layout [showNavigation]="true">
-  <section class="welcome" aria-labelledby="welcome-title">
-    <img class="welcome-illustration" src="/assets/images/inicio-hero.webp" alt="Ilustración de una enfermera y el castor Busy Beaver gestionando datos sanitarios con gráficos en pantalla" width="407" height="299">
-    <p class="eyebrow">INICIO</p>
-    <h1 id="welcome-title">Gestión de datos sanitarios</h1>
-    <p class="intro">Selecciona una opción del menú para continuar.</p>
-    <app-button (clicked)="isExploring.set(!isExploring())">
-      {{ isExploring() ? 'Cerrar ayuda' : 'Ayuda de navegación' }}
-    </app-button>
-    @if (isExploring()) { <p class="message" role="status">Usa el menú superior para acceder a las secciones disponibles.</p> }
+  <section class="home-bento" aria-labelledby="welcome-title">
+    <div class="bento-grid">
+      <article class="bento-main">
+        <div class="shift-badge">
+          <span class="shift-dot" aria-hidden="true"></span>
+          <span>Unidad asistencial activa</span>
+        </div>
+
+        <h1 id="welcome-title">Gestión de datos sanitarios</h1>
+        <p class="intro">
+          Coordina al equipo de enfermería, consulta la disponibilidad en turno y localiza a cualquier profesional en segundos.
+        </p>
+
+        <form class="hero-search" role="search" [formGroup]="searchForm" (ngSubmit)="submitSearch()">
+          <label class="visually-hidden" for="home-search-query">Buscar enfermera o enfermero</label>
+          <div class="hero-search-field">
+            <app-icon name="search" />
+            <input
+              id="home-search-query"
+              type="search"
+              placeholder="Buscar por nombre, usuario o correo…"
+              autocomplete="off"
+              formControlName="query"
+            />
+          </div>
+          <button class="hero-search-submit" type="submit">Buscar</button>
+        </form>
+      </article>
+
+      <aside class="bento-side" aria-label="Resumen del centro">
+        <div class="illustration-frame">
+          <img
+            class="welcome-illustration"
+            src="/assets/images/inicio-hero.webp"
+            alt="Ilustración de una enfermera y el castor Busy Beaver gestionando datos sanitarios con gráficos en pantalla"
+            width="407"
+            height="299"
+          />
+        </div>
+
+        <div class="center-summary">
+          <div class="summary-stat">
+            <span class="stat-label">Profesionales</span>
+            <strong class="stat-value">
+              {{ totalNurses() !== null ? totalNurses() : 'Directorio' }}
+            </strong>
+          </div>
+          <div class="summary-divider" aria-hidden="true"></div>
+          <div class="summary-stat">
+            <span class="stat-label">En activo</span>
+            <strong class="stat-value">
+              {{ activeNurses() !== null ? activeNurses() : 'Tiempo real' }}
+            </strong>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section class="quick-access" aria-label="Accesos rápidos">
+      <a class="quick-card" routerLink="/registry">
+        <span class="quick-icon">
+          <app-icon name="users" />
+        </span>
+        <div class="quick-copy">
+          <h2>Equipo de enfermería</h2>
+          <p>Explora el registro completo de profesionales y guarda tus favoritos.</p>
+        </div>
+        <span class="quick-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="quick-card" routerLink="/search">
+        <span class="quick-icon">
+          <app-icon name="search" />
+        </span>
+        <div class="quick-copy">
+          <h2>Buscador del directorio</h2>
+          <p>Filtra al instante por nombre, usuario o correo electrónico.</p>
+        </div>
+        <span class="quick-arrow" aria-hidden="true">→</span>
+      </a>
+
+      <a class="quick-card" [routerLink]="accountLink()">
+        <span class="quick-icon">
+          <app-icon name="star" />
+        </span>
+        <div class="quick-copy">
+          <h2>{{ accountLabel() }}</h2>
+          <p>{{ accountDescription() }}</p>
+        </div>
+        <span class="quick-arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
   </section>
 </app-page-layout>

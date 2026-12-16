@@ -1,17 +1,57 @@
 <app-page-layout>
   <section class="profile-content" aria-labelledby="profile-title">
     @if (loading()) {
-      <p class="status" role="status">Cargando perfil de enfermería…</p>
+      <article class="profile-card skeleton-profile" role="status" aria-label="Cargando perfil de enfermería">
+        <span class="visually-hidden">Cargando perfil de enfermería…</span>
+        <div class="profile-header">
+          <div class="skeleton-block skeleton-avatar"></div>
+          <div class="skeleton-heading">
+            <div class="skeleton-block skeleton-eyebrow"></div>
+            <div class="skeleton-block skeleton-name"></div>
+            <div class="skeleton-block skeleton-username"></div>
+          </div>
+          <div class="skeleton-block skeleton-badge"></div>
+        </div>
+        <div class="profile-details">
+          @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+            <div class="skeleton-block skeleton-tile"></div>
+          }
+        </div>
+      </article>
     }
 
-    @if (loadError()) {
-      <p class="error" role="alert">{{ loadError() }}</p>
+    @if (!loading() && loadError(); as errorMessage) {
+      <article class="state-card state-error" role="alert">
+        <p class="eyebrow">PERFIL DE ENFERMERÍA</p>
+        <h1 id="profile-title">No pudimos cargar tu perfil</h1>
+        <p class="state-message">{{ errorMessage }}</p>
+        <div class="state-actions">
+          @if (hasSessionId()) {
+            <app-button (clicked)="loadProfile()">Reintentar</app-button>
+          } @else {
+            <a class="state-link" routerLink="/login">Ir a iniciar sesión</a>
+          }
+          <a class="state-link-secondary" routerLink="/">Volver al inicio</a>
+        </div>
+      </article>
+    }
+
+    @if (!loading() && !loadError() && !nurse()) {
+      <article class="state-card state-empty" role="status">
+        <p class="eyebrow">PERFIL DE ENFERMERÍA</p>
+        <h1 id="profile-title">Sin datos de perfil</h1>
+        <p class="state-message">No hay información disponible para este perfil en este momento.</p>
+        <div class="state-actions">
+          <app-button (clicked)="loadProfile()">Reintentar</app-button>
+          <a class="state-link-secondary" routerLink="/">Volver al inicio</a>
+        </div>
+      </article>
     }
 
     @if (!loading() && !loadError() && nurse(); as currentNurse) {
       <article class="profile-card">
         @if (saveMessage()) {
-          <p class="status" role="status">{{ saveMessage() }}</p>
+          <p class="status-banner" role="status">{{ saveMessage() }}</p>
         }
 
         <header class="profile-header">
@@ -101,21 +141,22 @@
               </div>
               <div class="detail-item form-field">
                 <label for="profile-status">Estado</label>
-                <input
+                <select
                   id="profile-status"
                   name="status"
-                  type="text"
                   required
-                  maxlength="20"
                   [(ngModel)]="profileForm.status"
                   #statusControl="ngModel"
                   [attr.aria-invalid]="statusControl.invalid && (statusControl.touched || profileEditor.submitted) ? true : null"
-                />
+                >
+                  <option value="active">Activo (active)</option>
+                  <option value="inactive">Inactivo (inactive)</option>
+                </select>
                 @if (statusControl.invalid && (statusControl.touched || profileEditor.submitted)) {
-                  <p class="field-error" role="alert">El estado es obligatorio (máximo 20 caracteres).</p>
+                  <p class="field-error" role="alert">El estado es obligatorio.</p>
                 }
               </div>
-              <div class="detail-item form-field">
+              <div class="detail-item form-field form-field-wide">
                 <label for="profile-image">Imagen de perfil</label>
                 <input
                   id="profile-image"
@@ -133,7 +174,7 @@
             </div>
 
             @if (saveError()) {
-              <p class="error" role="alert">{{ saveError() }}</p>
+              <p class="error-banner" role="alert">{{ saveError() }}</p>
             }
             @for (error of serverFieldErrors(); track error.key) {
               <p class="field-error" role="alert">{{ error.value }}</p>
@@ -149,40 +190,49 @@
             </footer>
           </form>
         } @else {
-          <dl class="profile-details">
-            <div class="detail-item">
-              <dt>ID</dt>
-              <dd>{{ currentNurse.id }}</dd>
-            </div>
-            <div class="detail-item">
-              <dt>Nombre completo</dt>
-              <dd>{{ currentNurse.name }}</dd>
-            </div>
-            <div class="detail-item">
-              <dt>Nombre de usuario</dt>
-              <dd>{{ currentNurse.username || 'No especificado' }}</dd>
-            </div>
-            <div class="detail-item">
-              <dt>Correo electrónico</dt>
-              <dd>{{ currentNurse.email || 'No especificado' }}</dd>
-            </div>
-            <div class="detail-item">
-              <dt>Estado</dt>
-              <dd>{{ currentNurse.status || 'No especificado' }}</dd>
-            </div>
-            <div class="detail-item">
-              <dt>Imagen de perfil</dt>
-              <dd>{{ currentNurse.profileImage || 'Sin imagen asignada' }}</dd>
-            </div>
-            <div class="detail-item">
-              <dt>Fecha de alta</dt>
-              <dd>{{ currentNurse.createdAt || 'No disponible' }}</dd>
-            </div>
-            <div class="detail-item">
-              <dt>Última actualización</dt>
-              <dd>{{ currentNurse.updatedAt || 'No disponible' }}</dd>
-            </div>
-          </dl>
+          <section class="details-section" aria-label="Información profesional">
+            <h2 class="section-label">Información profesional</h2>
+            <dl class="profile-details">
+              <div class="detail-item">
+                <dt>ID</dt>
+                <dd>{{ currentNurse.id }}</dd>
+              </div>
+              <div class="detail-item">
+                <dt>Nombre completo</dt>
+                <dd>{{ currentNurse.name }}</dd>
+              </div>
+              <div class="detail-item">
+                <dt>Nombre de usuario</dt>
+                <dd>{{ currentNurse.username || 'No especificado' }}</dd>
+              </div>
+              <div class="detail-item">
+                <dt>Correo electrónico</dt>
+                <dd>{{ currentNurse.email || 'No especificado' }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="details-section" aria-label="Estado y registro">
+            <h2 class="section-label">Estado y registro</h2>
+            <dl class="profile-details">
+              <div class="detail-item">
+                <dt>Estado</dt>
+                <dd>{{ currentNurse.status || 'No especificado' }}</dd>
+              </div>
+              <div class="detail-item">
+                <dt>Imagen de perfil</dt>
+                <dd>{{ currentNurse.profileImage || 'Sin imagen asignada' }}</dd>
+              </div>
+              <div class="detail-item">
+                <dt>Fecha de alta</dt>
+                <dd>{{ currentNurse.createdAt || 'No disponible' }}</dd>
+              </div>
+              <div class="detail-item">
+                <dt>Última actualización</dt>
+                <dd>{{ currentNurse.updatedAt || 'No disponible' }}</dd>
+              </div>
+            </dl>
+          </section>
 
           <footer class="profile-actions">
             <app-button (clicked)="logout()">Cerrar sesión</app-button>
@@ -211,7 +261,7 @@
           </p>
 
           @if (deleteError()) {
-            <p class="error" role="alert">{{ deleteError() }}</p>
+            <p class="error-banner" role="alert">{{ deleteError() }}</p>
           }
 
           <div class="modal-actions">

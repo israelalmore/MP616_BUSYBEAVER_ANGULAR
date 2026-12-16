@@ -1,8 +1,9 @@
 <nav aria-label="Navegación principal">
-  <a routerLink="/login">Acceso</a>
-  <a routerLink="/registry">Lista de enfermeros</a>
-  <a routerLink="/search">Buscar</a>
+  <a routerLink="/registry" routerLinkActive="is-active">Lista de enfermeros</a>
+  <a routerLink="/search" routerLinkActive="is-active">Buscar</a>
   @if (auth.isLoggedIn()) {
-    <a routerLink="/profile">Mi perfil</a>
+    <a class="nav-cta" routerLink="/profile" routerLinkActive="is-active">Mi perfil</a>
+  } @else {
+    <a class="nav-cta" routerLink="/login" routerLinkActive="is-active">Acceso</a>
   }
 </nav>

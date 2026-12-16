@@ -1,17 +1,38 @@
 @if (compact()) {
   <li class="compact-card nurse-card">
     <app-image
+      class="compact-avatar"
       [src]="nurse().profileImage"
       [alt]="'Foto de perfil de ' + nurse().name"
       [initials]="initials(nurse().name)"
     />
-    <div class="nurse-copy"><strong>{{ nurse().name }}</strong><span>{{ nurse().username || nurse().email }}</span></div>
-    @if (nurse().status) { <span class="shift">{{ nurse().status }}</span> }
+    <div class="nurse-copy">
+      <a class="name-link" [routerLink]="['/nurse', nurse().id]" [state]="{ nurse: nurse() }">
+        <strong>{{ nurse().name }}</strong>
+      </a>
+      @if (nurse().username || nurse().email) {
+        <span class="nurse-meta">
+          @if (nurse().username) {
+            <span class="username-tag">@{{ nurse().username }}</span>
+          }
+          @if (nurse().email) {
+            <span class="email-text">{{ nurse().email }}</span>
+          }
+        </span>
+      }
+    </div>
+    <div class="compact-actions">
+      @if (nurse().status) {
+        <span [appStatusBadge]="nurse().status">{{ nurse().status }}</span>
+      }
+      <a class="profile-link" [routerLink]="['/nurse', nurse().id]" [state]="{ nurse: nurse() }">Ver perfil</a>
+    </div>
   </li>
 } @else {
   <article class="card nurse-card">
     <div class="card-top">
       <app-image
+        class="card-avatar"
         [src]="nurse().profileImage"
         [alt]="'Foto de perfil de ' + nurse().name"
         [initials]="initials(nurse().name)"
@@ -21,14 +42,29 @@
         type="button"
         [class.is-favorite]="favorite()"
         [attr.aria-pressed]="favorite()"
+        [attr.aria-label]="favorite() ? 'Quitar de favoritos a ' + nurse().name : 'Añadir a favoritos a ' + nurse().name"
         (click)="favoriteToggled.emit(nurse().id)"
       >
         <app-icon name="star" />
       </button>
     </div>
-    <h2>{{ nurse().name }}</h2>
-    @if (nurse().username) { <p class="specialty">{{ nurse().username }}</p> }
-    @if (nurse().email) { <p class="department">{{ nurse().email }}</p> }
-    @if (nurse().status) { <p class="department">{{ nurse().status }}</p> }
+
+    <a class="name-link" [routerLink]="['/nurse', nurse().id]" [state]="{ nurse: nurse() }">
+      <h2>{{ nurse().name }}</h2>
+    </a>
+
+    @if (nurse().username) {
+      <p class="username">@{{ nurse().username }}</p>
+    }
+    @if (nurse().email) {
+      <p class="email">{{ nurse().email }}</p>
+    }
+
+    <div class="card-footer">
+      @if (nurse().status) {
+        <span [appStatusBadge]="nurse().status">{{ nurse().status }}</span>
+      }
+      <a class="profile-link" [routerLink]="['/nurse', nurse().id]" [state]="{ nurse: nurse() }">Ver perfil →</a>
+    </div>
   </article>
 }

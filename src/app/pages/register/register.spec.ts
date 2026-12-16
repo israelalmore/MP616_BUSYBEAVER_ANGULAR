@@ -152,4 +152,9 @@ describe('Register', () => {
     expect(fieldErrors).toContain('El username ya existe');
     expect(fieldErrors).toContain('El username o el email ya existen');
   });
+
+  it('links back to the login page from the Inicia sesión link', () => {
+    const loginLink = fixture.nativeElement.querySelector('.login-redirect a') as HTMLAnchorElement | null;
+    expect(loginLink?.getAttribute('href')).toBe('/login');
+  });
 });

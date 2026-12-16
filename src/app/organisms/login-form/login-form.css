@@ -1,9 +1,84 @@
-:host { display: block; }
-form { display: grid; gap: 10px; }
-input { width: 100%; min-height: 42px; padding: 9px 11px; border: 1px solid #ccd9d3; border-radius: 5px; background: #fff; color: #173c4a; font: inherit; }
-input[aria-invalid='true'] { border-color: #a13e35; }
-.field-error { margin: -4px 0 2px; color: #a13e35; font-size: 12px; line-height: 1.4; }
-button { width: 100%; min-height: 43px; margin-top: 12px; border: 0; border-radius: 5px; background: #287c68; color: #fff; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
-button:disabled { opacity: 0.7; cursor: wait; }
-.result { margin: 16px 0 0; padding: 11px 12px; border-radius: 5px; font-size: 13px; line-height: 1.5; }
-.error { background: #fbefed; color: #a13e35; }
+:host {
+  display: block;
+}
+
+form {
+  display: grid;
+  gap: 10px;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner);
+  background: var(--surface-card);
+  color: var(--ink-primary);
+  font: inherit;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+input:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--error-ink);
+}
+
+.field-error {
+  margin: -2px 0 4px;
+  color: var(--error-ink);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+button {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent-primary);
+  color: var(--surface-card);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.result {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-inner);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error {
+  background: var(--error-bg);
+  color: var(--error-ink);
+}

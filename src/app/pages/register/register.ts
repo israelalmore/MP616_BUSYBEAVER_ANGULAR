@@ -1,13 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { BackendService, BackendServiceError } from '../../core/backend.service';
 import { NurseRegistrationData } from '../../models/nurse';
 import { PageLayout } from '../../templates/page-layout/page-layout';
 
 @Component({
-  imports: [FormsModule, PageLayout],
+  imports: [FormsModule, PageLayout, RouterLink],
   selector: 'app-register',
   styleUrl: './register.css',
   templateUrl: './register.html',

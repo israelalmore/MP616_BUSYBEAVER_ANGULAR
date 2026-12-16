@@ -1,10 +1,12 @@
 import { Component, input, output } from '@angular/core';
-import { Image } from '../../atoms/image/image';
+import { RouterLink } from '@angular/router';
 import { Icon } from '../../atoms/icon/icon';
+import { Image } from '../../atoms/image/image';
+import { StatusBadgeDirective } from '../../core/status-badge.directive';
 import { Nurse } from '../../models/nurse';
 
 @Component({
-  imports: [Icon, Image],
+  imports: [Icon, Image, RouterLink, StatusBadgeDirective],
   selector: 'app-nurse-card',
   styleUrl: './nurse-card.css',
   templateUrl: './nurse-card.html',
@@ -16,6 +18,12 @@ export class NurseCard {
   readonly favoriteToggled = output<number>();
 
   protected initials(name: string): string {
-    return name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase();
+    return name
+      .split(' ')
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
   }
 }

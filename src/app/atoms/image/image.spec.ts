@@ -18,4 +18,18 @@ describe('Image', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('falls back to initials when the image fails to load', () => {
+    fixture.componentRef.setInput('src', '/broken-image.png');
+    fixture.componentRef.setInput('initials', 'LM');
+    fixture.detectChanges();
+
+    const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    expect(img).toBeTruthy();
+    img.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('img')).toBeNull();
+    expect(fixture.nativeElement.querySelector('span')?.textContent).toBe('LM');
+  });
 });
