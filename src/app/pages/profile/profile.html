@@ -10,6 +10,10 @@
 
     @if (!loading() && !loadError() && nurse(); as currentNurse) {
       <article class="profile-card">
+        @if (saveMessage()) {
+          <p class="status" role="status">{{ saveMessage() }}</p>
+        }
+
         <header class="profile-header">
           <app-image
             class="profile-avatar"
@@ -29,47 +33,158 @@
           }
         </header>
 
-        <dl class="profile-details">
-          <div class="detail-item">
-            <dt>ID</dt>
-            <dd>{{ currentNurse.id }}</dd>
-          </div>
-          <div class="detail-item">
-            <dt>Nombre completo</dt>
-            <dd>{{ currentNurse.name }}</dd>
-          </div>
-          <div class="detail-item">
-            <dt>Nombre de usuario</dt>
-            <dd>{{ currentNurse.username || 'No especificado' }}</dd>
-          </div>
-          <div class="detail-item">
-            <dt>Correo electrónico</dt>
-            <dd>{{ currentNurse.email || 'No especificado' }}</dd>
-          </div>
-          <div class="detail-item">
-            <dt>Estado</dt>
-            <dd>{{ currentNurse.status || 'No especificado' }}</dd>
-          </div>
-          <div class="detail-item">
-            <dt>Imagen de perfil</dt>
-            <dd>{{ currentNurse.profileImage || 'Sin imagen asignada' }}</dd>
-          </div>
-          <div class="detail-item">
-            <dt>Fecha de alta</dt>
-            <dd>{{ currentNurse.createdAt || 'No disponible' }}</dd>
-          </div>
-          <div class="detail-item">
-            <dt>Última actualización</dt>
-            <dd>{{ currentNurse.updatedAt || 'No disponible' }}</dd>
-          </div>
-        </dl>
+        @if (editing()) {
+          <form
+            #profileEditor="ngForm"
+            class="profile-edit-form"
+            (ngSubmit)="saveProfile(profileEditor)"
+            novalidate
+          >
+            <div class="profile-details">
+              <div class="detail-item form-field">
+                <label for="profile-name">Nombre completo</label>
+                <input
+                  id="profile-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  required
+                  maxlength="100"
+                  [(ngModel)]="profileForm.name"
+                  #nameControl="ngModel"
+                  [attr.aria-invalid]="nameControl.invalid && (nameControl.touched || profileEditor.submitted) ? true : null"
+                />
+                @if (nameControl.invalid && (nameControl.touched || profileEditor.submitted)) {
+                  <p class="field-error" role="alert">El nombre es obligatorio (máximo 100 caracteres).</p>
+                }
+              </div>
+              <div class="detail-item form-field">
+                <label for="profile-username">Nombre de usuario</label>
+                <input
+                  id="profile-username"
+                  name="username"
+                  type="text"
+                  autocomplete="username"
+                  required
+                  maxlength="64"
+                  [(ngModel)]="profileForm.username"
+                  #usernameControl="ngModel"
+                  [attr.aria-invalid]="usernameControl.invalid && (usernameControl.touched || profileEditor.submitted) ? true : null"
+                />
+                @if (usernameControl.invalid && (usernameControl.touched || profileEditor.submitted)) {
+                  <p class="field-error" role="alert">El usuario es obligatorio (máximo 64 caracteres).</p>
+                }
+              </div>
+              <div class="detail-item form-field">
+                <label for="profile-email">Correo electrónico</label>
+                <input
+                  id="profile-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  maxlength="180"
+                  [(ngModel)]="profileForm.email"
+                  #emailControl="ngModel"
+                  [attr.aria-invalid]="emailControl.invalid && (emailControl.touched || profileEditor.submitted) ? true : null"
+                />
+                @if (emailControl.invalid && (emailControl.touched || profileEditor.submitted)) {
+                  <p class="field-error" role="alert">Introduce un correo electrónico válido (máximo 180 caracteres).</p>
+                }
+              </div>
+              <div class="detail-item form-field">
+                <label for="profile-status">Estado</label>
+                <input
+                  id="profile-status"
+                  name="status"
+                  type="text"
+                  required
+                  maxlength="20"
+                  [(ngModel)]="profileForm.status"
+                  #statusControl="ngModel"
+                  [attr.aria-invalid]="statusControl.invalid && (statusControl.touched || profileEditor.submitted) ? true : null"
+                />
+                @if (statusControl.invalid && (statusControl.touched || profileEditor.submitted)) {
+                  <p class="field-error" role="alert">El estado es obligatorio (máximo 20 caracteres).</p>
+                }
+              </div>
+              <div class="detail-item form-field">
+                <label for="profile-image">Imagen de perfil</label>
+                <input
+                  id="profile-image"
+                  name="profileImage"
+                  type="text"
+                  maxlength="255"
+                  [(ngModel)]="profileForm.profileImage"
+                  #profileImageControl="ngModel"
+                  [attr.aria-invalid]="profileImageControl.invalid && (profileImageControl.touched || profileEditor.submitted) ? true : null"
+                />
+                @if (profileImageControl.invalid && (profileImageControl.touched || profileEditor.submitted)) {
+                  <p class="field-error" role="alert">La imagen no puede superar los 255 caracteres.</p>
+                }
+              </div>
+            </div>
 
-        <footer class="profile-actions">
-          <app-button (clicked)="logout()">Cerrar sesión</app-button>
-          <app-button variant="danger" (clicked)="openDeleteConfirmation()">
-            Darse de baja
-          </app-button>
-        </footer>
+            @if (saveError()) {
+              <p class="error" role="alert">{{ saveError() }}</p>
+            }
+            @for (error of serverFieldErrors(); track error.key) {
+              <p class="field-error" role="alert">{{ error.value }}</p>
+            }
+
+            <footer class="profile-actions">
+              <app-button variant="secondary" [disabled]="saving()" (clicked)="cancelEdit()">
+                Cancelar
+              </app-button>
+              <app-button [type]="'submit'" [disabled]="saving()">
+                {{ saving() ? 'Guardando…' : 'Guardar cambios' }}
+              </app-button>
+            </footer>
+          </form>
+        } @else {
+          <dl class="profile-details">
+            <div class="detail-item">
+              <dt>ID</dt>
+              <dd>{{ currentNurse.id }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Nombre completo</dt>
+              <dd>{{ currentNurse.name }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Nombre de usuario</dt>
+              <dd>{{ currentNurse.username || 'No especificado' }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Correo electrónico</dt>
+              <dd>{{ currentNurse.email || 'No especificado' }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Estado</dt>
+              <dd>{{ currentNurse.status || 'No especificado' }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Imagen de perfil</dt>
+              <dd>{{ currentNurse.profileImage || 'Sin imagen asignada' }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Fecha de alta</dt>
+              <dd>{{ currentNurse.createdAt || 'No disponible' }}</dd>
+            </div>
+            <div class="detail-item">
+              <dt>Última actualización</dt>
+              <dd>{{ currentNurse.updatedAt || 'No disponible' }}</dd>
+            </div>
+          </dl>
+
+          <footer class="profile-actions">
+            <app-button (clicked)="logout()">Cerrar sesión</app-button>
+            <app-button variant="secondary" (clicked)="openEditForm()">Editar perfil</app-button>
+            <app-button variant="danger" (clicked)="openDeleteConfirmation()">
+              Darse de baja
+            </app-button>
+          </footer>
+        }
       </article>
     }
 
