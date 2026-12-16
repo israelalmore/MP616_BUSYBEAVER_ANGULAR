@@ -6,11 +6,16 @@
     </div>
     <div class="list-summary"><span class="summary-icon"><app-icon name="users" /></span><span><strong>{{ nurses().length }}</strong> profesionales registrados</span><span class="summary-divider"></span><span>{{ favoriteCount() }} favoritos</span></div>
     @if (favoriteCount() > 0) { <p class="status" role="status">{{ favoriteCount() }} {{ favoriteCount() === 1 ? 'profesional guardado' : 'profesionales guardados' }} en favoritos.</p> }
-    @if (loading()) { <p class="status" role="status">Cargando profesionales…</p> }
-    @if (loadError()) { <p class="empty" role="alert">{{ loadError() }}</p> }
-    @if (!loading() && !loadError()) {
-      @if (nurses().length === 0) { <p class="status">No hay profesionales registrados.</p> }
-      <app-nurse-list-organism [nurses]="nurses()" [favorites]="favorites()" (favoriteToggled)="toggleFavorite($event)" />
-    }
+    <p *ngIf="loading()" class="status" role="status">Cargando profesionales…</p>
+    <p *ngIf="loadError() as error" class="empty" role="alert">{{ error }}</p>
+    <p *ngIf="!loading() && !loadError() && nurses().length === 0" class="status">
+      No hay profesionales registrados.
+    </p>
+    <app-nurse-list-organism
+      *ngIf="!loading() && !loadError() && nurses().length > 0"
+      [nurses]="nurses()"
+      [favorites]="favorites()"
+      (favoriteToggled)="toggleFavorite($event)"
+    />
   </section>
 </app-page-layout>

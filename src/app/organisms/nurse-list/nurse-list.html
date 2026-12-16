@@ -1,5 +1,8 @@
 <div class="nurse-grid">
-  @for (nurse of nurses(); track nurse.id) {
-    <app-nurse-card [nurse]="nurse" [favorite]="favorites().has(nurse.id)" (favoriteToggled)="favoriteToggled.emit($event)" />
-  }
+  <app-nurse-card
+    *ngFor="let nurse of nurses()"
+    [nurse]="nurse"
+    [favorite]="favorites().has(nurse.id)"
+    (favoriteToggled)="favoriteToggled.emit($event)"
+  />
 </div>
