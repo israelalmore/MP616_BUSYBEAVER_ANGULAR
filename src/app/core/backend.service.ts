@@ -47,7 +47,7 @@ export class BackendService {
     if (configurationError) return throwError(() => configurationError);
 
     return this.http
-      .post<LoginResponse>(`${this.apiUrl}/nurse/login`, { username, password })
+      .post<LoginResponse>(`${this.apiUrl}/nurse/login`, { username, password }, { withCredentials: true })
       .pipe(
         switchMap((response) => {
           if (!response.success) {
@@ -85,7 +85,7 @@ export class BackendService {
     if (configurationError) return throwError(() => configurationError);
 
     return this.http
-      .post<NurseRecord>(`${this.apiUrl}/nurse`, registration)
+      .post<NurseRecord>(`${this.apiUrl}/nurse`, registration, { withCredentials: true })
       .pipe(
         map((record) => new Nurse(record)),
         tap(() => this.invalidateNursesCache()),
@@ -102,6 +102,7 @@ export class BackendService {
     const getPage = (page: number) =>
       this.http.get<NurseRecord[]>(
         `${this.apiUrl}/nurse/index?page=${page}&limit=${NURSE_PAGE_SIZE}`,
+        { withCredentials: true },
       );
 
     this.nursesCache = getPage(1).pipe(
@@ -128,7 +129,7 @@ export class BackendService {
     }
 
     return this.http
-      .get<NurseRecord>(`${this.apiUrl}/nurse/id/${id}`)
+      .get<NurseRecord>(`${this.apiUrl}/nurse/id/${id}`, { withCredentials: true })
       .pipe(
         map((record) => new Nurse(record)),
         catchError((error: unknown) => throwError(() => this.toUserError(error))),
@@ -143,7 +144,7 @@ export class BackendService {
       return throwError(() => new Error('Identificador de enfermera no válido.'));
     }
 
-    return this.http.put<NurseRecord>(`${this.apiUrl}/nurse/${id}`, update).pipe(
+    return this.http.put<NurseRecord>(`${this.apiUrl}/nurse/${id}`, update, { withCredentials: true }).pipe(
       map((record) => new Nurse(record)),
       tap(() => this.invalidateNursesCache()),
       catchError((error: unknown) => throwError(() => this.toUserError(error))),
@@ -158,7 +159,7 @@ export class BackendService {
       return throwError(() => new Error('Identificador de enfermera no válido.'));
     }
 
-    return this.http.delete<void>(`${this.apiUrl}/nurse/delete/${id}`).pipe(
+    return this.http.delete<void>(`${this.apiUrl}/nurse/delete/${id}`, { withCredentials: true }).pipe(
       tap(() => this.invalidateNursesCache()),
       catchError((error: unknown) => throwError(() => this.toUserError(error))),
     );
@@ -178,7 +179,7 @@ export class BackendService {
   }
 
   private getConfigurationError(): Error | null {
-    return this.config.apiBaseUrl.trim()
+    return typeof this.config.apiBaseUrl === 'string'
       ? null
       : new Error('Falta configurar la URL de Symfony en los archivos de entorno.');
   }

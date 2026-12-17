@@ -31,7 +31,7 @@ describe('Profile', () => {
   });
 
   it('retrieves and displays all logged-in nurse data including the profile picture', () => {
-    const request = http.expectOne('http://127.0.0.1:8000/nurse/id/7');
+    const request = http.expectOne('/nurse/id/7');
     expect(request.request.method).toBe('GET');
 
     request.flush({
@@ -67,7 +67,7 @@ describe('Profile', () => {
     const status = fixture.nativeElement.querySelector('[role="status"]');
     expect(status?.textContent).toContain('Cargando perfil de enfermería');
 
-    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+    http.expectOne('/nurse/id/7').flush({
       id: 7,
       name: 'Elena Navarro',
       username: 'nurse1',
@@ -83,7 +83,7 @@ describe('Profile', () => {
   });
 
   it('shows an empty state when no nurse data is present', () => {
-    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+    http.expectOne('/nurse/id/7').flush({
       id: 7,
       name: 'Elena Navarro',
       username: 'nurse1',
@@ -105,9 +105,9 @@ describe('Profile', () => {
 
   it('falls back to the nurse directory when /nurse/id/:id is unauthorized', () => {
     http
-      .expectOne('http://127.0.0.1:8000/nurse/id/7')
+      .expectOne('/nurse/id/7')
       .flush({ message: 'No autorizado' }, { status: 401, statusText: 'Unauthorized' });
-    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush([
+    http.expectOne('/nurse/index?page=1&limit=100').flush([
       {
         id: 7,
         name: 'Elena Navarro',
@@ -126,9 +126,9 @@ describe('Profile', () => {
 
   it('shows an error message if loading the profile fails', () => {
     http
-      .expectOne('http://127.0.0.1:8000/nurse/id/7')
+      .expectOne('/nurse/id/7')
       .flush({ success: false, message: 'Enfermera no encontrada' }, { status: 404, statusText: 'Not Found' });
-    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush([]);
+    http.expectOne('/nurse/index?page=1&limit=100').flush([]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
@@ -137,7 +137,7 @@ describe('Profile', () => {
   });
 
   it('does not request the profile and shows an error when the session has no nurse ID', () => {
-    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+    http.expectOne('/nurse/id/7').flush({
       id: 7,
       name: 'Elena Navarro',
       username: 'nurse1',
@@ -154,14 +154,14 @@ describe('Profile', () => {
     fixture = TestBed.createComponent(Profile);
     fixture.detectChanges();
 
-    http.expectNone('http://127.0.0.1:8000/nurse/id/7');
+    http.expectNone('/nurse/id/7');
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(
       'Inicia sesión de nuevo.',
     );
   });
 
   it('prefills the edit form, updates the nurse, and reflects the saved data', async () => {
-    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+    http.expectOne('/nurse/id/7').flush({
       id: 7,
       name: 'Elena Navarro',
       username: 'nurse1',
@@ -207,7 +207,7 @@ describe('Profile', () => {
     saveButton.click();
     fixture.detectChanges();
 
-    const updateRequest = http.expectOne('http://127.0.0.1:8000/nurse/7');
+    const updateRequest = http.expectOne('/nurse/7');
     expect(updateRequest.request.method).toBe('PUT');
     expect(updateRequest.request.body).toEqual({
       name: 'Elena García',
@@ -237,7 +237,7 @@ describe('Profile', () => {
   });
 
   it('shows backend validation errors without leaving edit mode', () => {
-    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+    http.expectOne('/nurse/id/7').flush({
       id: 7,
       name: 'Elena Navarro',
       username: 'nurse1',
@@ -265,7 +265,7 @@ describe('Profile', () => {
     ) as HTMLButtonElement;
     saveButton.click();
 
-    http.expectOne('http://127.0.0.1:8000/nurse/7').flush(
+    http.expectOne('/nurse/7').flush(
       {
         success: false,
         message: 'Username or email is already in use',
@@ -281,7 +281,7 @@ describe('Profile', () => {
   });
 
   it('rejects usernames containing spaces when editing without sending an update', async () => {
-    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+    http.expectOne('/nurse/id/7').flush({
       id: 7,
       name: 'Elena Navarro',
       username: 'nurse1',
@@ -312,13 +312,13 @@ describe('Profile', () => {
     saveButton.click();
     fixture.detectChanges();
 
-    http.expectNone('http://127.0.0.1:8000/nurse/7');
+    http.expectNone('/nurse/7');
     expect(fixture.nativeElement.textContent).toContain('El username no puede contener espacios.');
   });
 
   it('logs out and redirects to /login when clicking Cerrar sesión', async () => {
     const router = TestBed.inject(Router);
-    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+    http.expectOne('/nurse/id/7').flush({
       id: 7,
       name: 'Elena Navarro',
       username: 'nurse1',
@@ -342,7 +342,7 @@ describe('Profile', () => {
   });
 
   it('opens a confirmation dialog and cancels without calling delete endpoint', () => {
-    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+    http.expectOne('/nurse/id/7').flush({
       id: 7,
       name: 'Elena Navarro',
       username: 'nurse1',
@@ -373,13 +373,13 @@ describe('Profile', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
-    http.expectNone('http://127.0.0.1:8000/nurse/delete/7');
+    http.expectNone('/nurse/delete/7');
     expect(auth.isLoggedIn()).toBe(true);
   });
 
   it('deletes the nurse account after confirmation, logs out, and redirects to home', async () => {
     const router = TestBed.inject(Router);
-    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+    http.expectOne('/nurse/id/7').flush({
       id: 7,
       name: 'Elena Navarro',
       username: 'nurse1',
@@ -405,7 +405,7 @@ describe('Profile', () => {
     confirmButton.click();
     fixture.detectChanges();
 
-    const deleteRequest = http.expectOne('http://127.0.0.1:8000/nurse/delete/7');
+    const deleteRequest = http.expectOne('/nurse/delete/7');
     expect(deleteRequest.request.method).toBe('DELETE');
     deleteRequest.flush({ success: true, message: 'Enfermera eliminada' });
     await fixture.whenStable();
@@ -417,7 +417,7 @@ describe('Profile', () => {
   });
 
   it('displays an error message and keeps the session if account deletion fails', () => {
-    http.expectOne('http://127.0.0.1:8000/nurse/id/7').flush({
+    http.expectOne('/nurse/id/7').flush({
       id: 7,
       name: 'Elena Navarro',
       username: 'nurse1',
@@ -443,7 +443,7 @@ describe('Profile', () => {
     confirmButton.click();
     fixture.detectChanges();
 
-    const deleteRequest = http.expectOne('http://127.0.0.1:8000/nurse/delete/7');
+    const deleteRequest = http.expectOne('/nurse/delete/7');
     deleteRequest.flush(
       { message: 'No se pudo eliminar la cuenta de enfermería.' },
       { status: 400, statusText: 'Bad Request' },

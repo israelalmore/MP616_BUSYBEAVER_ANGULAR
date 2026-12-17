@@ -33,7 +33,7 @@ describe('NurseList', () => {
 
   beforeEach(async () => {
     await createFixture();
-    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush(nurses);
+    http.expectOne('/nurse/index?page=1&limit=100').flush(nurses);
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -65,7 +65,7 @@ describe('NurseList', () => {
     fixture.destroy();
     TestBed.resetTestingModule();
     await createFixture();
-    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush([]);
+    http.expectOne('/nurse/index?page=1&limit=100').flush([]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('No hay profesionales registrados.');
@@ -162,7 +162,7 @@ describe('NurseList', () => {
       createdAt: null,
       updatedAt: null,
     }));
-    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush(manyNurses);
+    http.expectOne('/nurse/index?page=1&limit=100').flush(manyNurses);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;

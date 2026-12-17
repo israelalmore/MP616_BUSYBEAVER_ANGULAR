@@ -39,7 +39,7 @@ describe('NurseDetail', () => {
       'Cargando perfil profesional',
     );
 
-    http.expectOne('http://127.0.0.1:8000/nurse/id/12').flush({
+    http.expectOne('/nurse/id/12').flush({
       id: 12,
       name: 'Lucía Martínez',
       username: 'nurse2',
@@ -60,10 +60,10 @@ describe('NurseDetail', () => {
 
   it('falls back to the nurse directory when /nurse/id/:id is unauthorized', () => {
     http
-      .expectOne('http://127.0.0.1:8000/nurse/id/12')
+      .expectOne('/nurse/id/12')
       .flush({ message: 'No autorizado' }, { status: 401, statusText: 'Unauthorized' });
 
-    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush([
+    http.expectOne('/nurse/index?page=1&limit=100').flush([
       {
         id: 12,
         name: 'Lucía Martínez',
@@ -82,9 +82,9 @@ describe('NurseDetail', () => {
 
   it('shows an error message if loading the nurse fails', () => {
     http
-      .expectOne('http://127.0.0.1:8000/nurse/id/12')
+      .expectOne('/nurse/id/12')
       .flush({ message: 'Profesional no encontrado' }, { status: 404, statusText: 'Not Found' });
-    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush([]);
+    http.expectOne('/nurse/index?page=1&limit=100').flush([]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(

@@ -58,7 +58,7 @@ describe('Login', () => {
     fixture.detectChanges();
 
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
-    const request = http.expectOne('http://127.0.0.1:8000/nurse/login');
+    const request = http.expectOne('/nurse/login');
 
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ username: 'nurse1', password: 'n1pass' });
@@ -74,7 +74,7 @@ describe('Login', () => {
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
-    http.expectNone('http://127.0.0.1:8000/nurse/login');
+    http.expectNone('/nurse/login');
     expect(fixture.nativeElement.querySelectorAll('.field-error').length).toBe(2);
   });
 
@@ -89,7 +89,7 @@ describe('Login', () => {
     fixture.detectChanges();
 
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
-    http.expectOne('http://127.0.0.1:8000/nurse/login').flush(
+    http.expectOne('/nurse/login').flush(
       { success: false, message: 'Credenciales incorrectas' },
       { status: 401, statusText: 'Unauthorized' },
     );
