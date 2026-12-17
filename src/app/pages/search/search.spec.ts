@@ -31,7 +31,7 @@ describe('Search', () => {
   const names = () =>
     Array.from(element.querySelectorAll('.nurse-card strong')).map((n) => n.textContent?.trim());
 
-  beforeEach(async () => {
+  const createFixture = async () => {
     await TestBed.configureTestingModule({
       imports: [Search],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
@@ -41,7 +41,11 @@ describe('Search', () => {
     fixture = TestBed.createComponent(Search);
     element = fixture.nativeElement as HTMLElement;
     fixture.detectChanges();
-    http.expectOne('http://127.0.0.1:8000/nurse/index').flush(nurses);
+  };
+
+  beforeEach(async () => {
+    await createFixture();
+    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush(nurses);
     fixture.detectChanges();
   });
 
@@ -63,6 +67,31 @@ describe('Search', () => {
 
   it('lists every nurse before searching', () => {
     expect(names().length).toBe(7);
+  });
+
+  it('paginates large result sets and loads more on click', async () => {
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    await createFixture();
+
+    const manyNurses = Array.from({ length: 30 }, (_, index) => ({
+      id: index + 1,
+      name: `Nurse ${index + 1}`,
+      username: `nurse${index + 1}`,
+      email: `nurse${index + 1}@example.com`,
+      status: 'active',
+      profileImage: null,
+      createdAt: null,
+      updatedAt: null,
+    }));
+    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush(manyNurses);
+    fixture.detectChanges();
+
+    expect(names()).toHaveLength(24);
+    (element.querySelector('.pagination-bar button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    expect(names()).toHaveLength(30);
   });
 
   it('returns exactly 3 results when searching "Mar"', () => {

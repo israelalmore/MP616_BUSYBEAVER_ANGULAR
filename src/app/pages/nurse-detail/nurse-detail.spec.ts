@@ -63,7 +63,7 @@ describe('NurseDetail', () => {
       .expectOne('http://127.0.0.1:8000/nurse/id/12')
       .flush({ message: 'No autorizado' }, { status: 401, statusText: 'Unauthorized' });
 
-    http.expectOne('http://127.0.0.1:8000/nurse/index').flush([
+    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush([
       {
         id: 12,
         name: 'Lucía Martínez',
@@ -84,7 +84,7 @@ describe('NurseDetail', () => {
     http
       .expectOne('http://127.0.0.1:8000/nurse/id/12')
       .flush({ message: 'Profesional no encontrado' }, { status: 404, statusText: 'Not Found' });
-    http.expectOne('http://127.0.0.1:8000/nurse/index').flush([]);
+    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush([]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[role="alert"]')?.textContent).toContain(

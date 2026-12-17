@@ -49,10 +49,19 @@
 
       @if (results().length > 0) {
         <ul class="results">
-          @for (nurse of results(); track nurse.id) {
+          @for (nurse of visibleResults(); track nurse.id) {
             <app-nurse-card [nurse]="nurse" [compact]="true" />
           }
         </ul>
+        @if (results().length > visibleResults().length) {
+          <div class="pagination-bar">
+            <span class="pagination-info">
+              Mostrando <strong>{{ visibleResults().length }}</strong> de
+              <strong>{{ results().length }}</strong> resultados
+            </span>
+            <app-button variant="secondary" (clicked)="showMore()">Mostrar más</app-button>
+          </div>
+        }
       } @else {
         <p class="empty" role="alert">No se ha encontrado ninguna enfermera para «{{ searchedTerm() }}».</p>
       }

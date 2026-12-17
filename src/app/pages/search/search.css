@@ -88,6 +88,31 @@ app-search-bar {
   list-style: none;
 }
 
+.pagination-bar {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 16px 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-inner);
+  background: var(--surface-card);
+  box-shadow: var(--shadow-soft);
+  text-align: left;
+}
+
+.pagination-info {
+  color: var(--ink-secondary);
+  font-size: 14px;
+}
+
+.pagination-info strong {
+  color: var(--ink-primary);
+}
+
 .empty {
   width: 100%;
   margin: 16px 0 0;

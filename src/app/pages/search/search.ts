@@ -2,14 +2,17 @@ import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
+import { Button } from '../../atoms/button/button';
 import { BackendService } from '../../core/backend.service';
 import { NurseCard } from '../../molecules/nurse-card/nurse-card';
 import { SearchBar } from '../../molecules/search-bar/search-bar';
 import { Nurse } from '../../models/nurse';
 import { PageLayout } from '../../templates/page-layout/page-layout';
 
+const PAGE_SIZE = 24;
+
 @Component({
-  imports: [NurseCard, PageLayout, ReactiveFormsModule, SearchBar],
+  imports: [Button, NurseCard, PageLayout, ReactiveFormsModule, SearchBar],
   selector: 'app-search',
   styleUrl: './search.css',
   templateUrl: './search.html',
@@ -24,6 +27,7 @@ export class Search implements OnInit {
   protected readonly query = new FormControl('', { nonNullable: true });
   protected readonly form = new FormGroup({ query: this.query });
   protected readonly searchedTerm = signal<string | null>(null);
+  protected readonly visibleCount = signal(PAGE_SIZE);
   protected readonly results = computed(() => {
     const term = this.normalize(this.searchedTerm() ?? '');
     return term
@@ -32,6 +36,7 @@ export class Search implements OnInit {
         )
       : this.nurses();
   });
+  protected readonly visibleResults = computed(() => this.results().slice(0, this.visibleCount()));
 
   ngOnInit(): void {
     const initialQuery = this.route.snapshot.queryParamMap.get('q')?.trim() ?? '';
@@ -51,11 +56,17 @@ export class Search implements OnInit {
 
   protected search(): void {
     this.searchedTerm.set(this.query.value.trim());
+    this.visibleCount.set(PAGE_SIZE);
   }
 
   protected clear(): void {
     this.query.reset('');
     this.searchedTerm.set(null);
+    this.visibleCount.set(PAGE_SIZE);
+  }
+
+  protected showMore(): void {
+    this.visibleCount.update((current) => current + PAGE_SIZE);
   }
 
   private normalize(value: string): string {
