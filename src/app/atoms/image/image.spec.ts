@@ -19,6 +19,15 @@ describe('Image', () => {
     expect(component).toBeTruthy();
   });
 
+  it('loads images lazily and decodes them asynchronously', () => {
+    fixture.componentRef.setInput('src', '/profile.png');
+    fixture.detectChanges();
+
+    const img = fixture.nativeElement.querySelector('img') as HTMLImageElement;
+    expect(img.getAttribute('loading')).toBe('lazy');
+    expect(img.getAttribute('decoding')).toBe('async');
+  });
+
   it('falls back to initials when the image fails to load', () => {
     fixture.componentRef.setInput('src', '/broken-image.png');
     fixture.componentRef.setInput('initials', 'LM');

@@ -20,7 +20,7 @@ describe('NurseList', () => {
     updatedAt: null,
   }));
 
-  beforeEach(async () => {
+  const createFixture = async () => {
     await TestBed.configureTestingModule({
       imports: [NurseList],
       providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter(routes)],
@@ -29,7 +29,11 @@ describe('NurseList', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(NurseList);
     fixture.detectChanges();
-    http.expectOne('http://127.0.0.1:8000/nurse/index').flush(nurses);
+  };
+
+  beforeEach(async () => {
+    await createFixture();
+    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush(nurses);
     fixture.detectChanges();
     await fixture.whenStable();
   });
@@ -57,12 +61,11 @@ describe('NurseList', () => {
     expect(element.querySelector('a[routerLink="/"]')).toBeTruthy();
   });
 
-  it('shows an empty state when the backend returns no nurses', () => {
+  it('shows an empty state when the backend returns no nurses', async () => {
     fixture.destroy();
-    fixture = TestBed.createComponent(NurseList);
-    fixture.detectChanges();
-
-    http.expectOne('http://127.0.0.1:8000/nurse/index').flush([]);
+    TestBed.resetTestingModule();
+    await createFixture();
+    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush([]);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('No hay profesionales registrados.');
@@ -144,10 +147,10 @@ describe('NurseList', () => {
     expect(element.querySelectorAll('.nurse-card')).toHaveLength(6);
   });
 
-  it('paginates large registries and loads more items on click', () => {
+  it('paginates large registries and loads more items on click', async () => {
     fixture.destroy();
-    fixture = TestBed.createComponent(NurseList);
-    fixture.detectChanges();
+    TestBed.resetTestingModule();
+    await createFixture();
 
     const manyNurses = Array.from({ length: 30 }, (_, index) => ({
       id: index + 1,
@@ -159,7 +162,7 @@ describe('NurseList', () => {
       createdAt: null,
       updatedAt: null,
     }));
-    http.expectOne('http://127.0.0.1:8000/nurse/index').flush(manyNurses);
+    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush(manyNurses);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;

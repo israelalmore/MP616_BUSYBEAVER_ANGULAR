@@ -1,5 +1,11 @@
 @if (showImage()) {
-  <img [src]="normalizedSrc()" [alt]="alt()" (error)="handleImageError()" />
+  <img
+    [src]="normalizedSrc()"
+    [alt]="alt()"
+    loading="lazy"
+    decoding="async"
+    (error)="handleImageError()"
+  />
 } @else {
   <span aria-hidden="true">{{ initials() }}</span>
 }

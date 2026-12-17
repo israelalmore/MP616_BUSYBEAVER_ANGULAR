@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Icon } from '../../atoms/icon/icon';
 import { Image } from '../../atoms/image/image';
@@ -6,6 +6,7 @@ import { StatusBadgeDirective } from '../../core/status-badge.directive';
 import { Nurse } from '../../models/nurse';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Icon, Image, RouterLink, StatusBadgeDirective],
   selector: 'app-nurse-card',
   styleUrl: './nurse-card.css',

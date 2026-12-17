@@ -1,6 +1,18 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
+import {
+  catchError,
+  EMPTY,
+  expand,
+  map,
+  Observable,
+  of,
+  reduce,
+  shareReplay,
+  switchMap,
+  tap,
+  throwError,
+} from 'rxjs';
 import { Nurse, NurseRecord, NurseRegistrationData, NurseUpdateData } from '../models/nurse';
 import { BACKEND_CONFIG } from './backend-config';
 
@@ -22,10 +34,13 @@ interface LoginResponse {
   nurse?: { id?: number | string };
 }
 
+const NURSE_PAGE_SIZE = 100;
+
 @Injectable({ providedIn: 'root' })
 export class BackendService {
   private readonly http = inject(HttpClient);
   private readonly config = inject(BACKEND_CONFIG);
+  private nursesCache: Observable<Nurse[]> | null = null;
 
   login(username: string, password: string): Observable<number> {
     const configurationError = this.getConfigurationError();
@@ -73,6 +88,7 @@ export class BackendService {
       .post<NurseRecord>(`${this.apiUrl}/nurse`, registration)
       .pipe(
         map((record) => new Nurse(record)),
+        tap(() => this.invalidateNursesCache()),
         catchError((error: unknown) => throwError(() => this.toUserError(error, false, true))),
       );
   }
@@ -81,10 +97,26 @@ export class BackendService {
     const configurationError = this.getConfigurationError();
     if (configurationError) return throwError(() => configurationError);
 
-    return this.http.get<NurseRecord[]>(`${this.apiUrl}/nurse/index`).pipe(
+    if (this.nursesCache) return this.nursesCache;
+
+    const getPage = (page: number) =>
+      this.http.get<NurseRecord[]>(
+        `${this.apiUrl}/nurse/index?page=${page}&limit=${NURSE_PAGE_SIZE}`,
+      );
+
+    this.nursesCache = getPage(1).pipe(
+      expand((records, index) =>
+        records.length === NURSE_PAGE_SIZE ? getPage(index + 2) : EMPTY,
+      ),
+      reduce((all, page) => all.concat(page), [] as NurseRecord[]),
       map((records) => records.map((record) => new Nurse(record))),
-      catchError((error: unknown) => throwError(() => this.toUserError(error))),
+      catchError((error: unknown) => {
+        this.invalidateNursesCache();
+        return throwError(() => this.toUserError(error));
+      }),
+      shareReplay({ bufferSize: 1, refCount: false }),
     );
+    return this.nursesCache;
   }
 
   getNurseById(id: number): Observable<Nurse> {
@@ -113,6 +145,7 @@ export class BackendService {
 
     return this.http.put<NurseRecord>(`${this.apiUrl}/nurse/${id}`, update).pipe(
       map((record) => new Nurse(record)),
+      tap(() => this.invalidateNursesCache()),
       catchError((error: unknown) => throwError(() => this.toUserError(error))),
     );
   }
@@ -126,8 +159,13 @@ export class BackendService {
     }
 
     return this.http.delete<void>(`${this.apiUrl}/nurse/delete/${id}`).pipe(
+      tap(() => this.invalidateNursesCache()),
       catchError((error: unknown) => throwError(() => this.toUserError(error))),
     );
+  }
+
+  private invalidateNursesCache(): void {
+    this.nursesCache = null;
   }
 
   private parsePositiveId(value: unknown): number | null {

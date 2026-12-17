@@ -37,6 +37,17 @@ npx ng build --base-href ./
 
 The output is generated in `dist/BusyBeaverAngular/browser/`. With `--base-href ./`, asset paths are relative, so you can deploy the folder to any subdirectory of a web server.
 
+## Frontend performance
+
+Production build measurements from December 17, 2026:
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Initial JS + CSS (raw) | 424.05 kB | 272.75 kB | -35.7% |
+| Initial JS + CSS (estimated transfer) | 101.98 kB | 74.42 kB | -27.0% |
+
+These are Angular CLI production-build measurements (`npm run build`), not Lighthouse scores or real-user Core Web Vitals. Route components are now loaded on demand, so their code is downloaded only when a route is visited.
+
 ## Tests
 
 ```bash
