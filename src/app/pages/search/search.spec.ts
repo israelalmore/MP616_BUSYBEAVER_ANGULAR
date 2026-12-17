@@ -45,7 +45,7 @@ describe('Search', () => {
 
   beforeEach(async () => {
     await createFixture();
-    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush(nurses);
+    http.expectOne('/nurse/index?page=1&limit=100').flush(nurses);
     fixture.detectChanges();
   });
 
@@ -84,7 +84,7 @@ describe('Search', () => {
       createdAt: null,
       updatedAt: null,
     }));
-    http.expectOne('http://127.0.0.1:8000/nurse/index?page=1&limit=100').flush(manyNurses);
+    http.expectOne('/nurse/index?page=1&limit=100').flush(manyNurses);
     fixture.detectChanges();
 
     expect(names()).toHaveLength(24);

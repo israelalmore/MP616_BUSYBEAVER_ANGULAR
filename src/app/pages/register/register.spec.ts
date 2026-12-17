@@ -43,7 +43,7 @@ describe('Register', () => {
     fixture.detectChanges();
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
 
-    const request = http.expectOne('http://127.0.0.1:8000/nurse');
+    const request = http.expectOne('/nurse');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual(values);
     request.flush({
@@ -65,7 +65,7 @@ describe('Register', () => {
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
-    http.expectNone('http://127.0.0.1:8000/nurse');
+    http.expectNone('/nurse');
     expect(fixture.nativeElement.querySelectorAll('.field-error').length).toBe(4);
   });
 
@@ -86,7 +86,7 @@ describe('Register', () => {
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
-    http.expectNone('http://127.0.0.1:8000/nurse');
+    http.expectNone('/nurse');
     expect(fixture.nativeElement.querySelector('.field-error')?.textContent).toContain(
       'correo electrónico válido',
     );
@@ -110,7 +110,7 @@ describe('Register', () => {
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
     fixture.detectChanges();
 
-    http.expectNone('http://127.0.0.1:8000/nurse');
+    http.expectNone('/nurse');
     expect(fixture.nativeElement.textContent).toContain('El username no puede contener espacios.');
   });
 
@@ -130,7 +130,7 @@ describe('Register', () => {
     fixture.detectChanges();
     fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
 
-    http.expectOne('http://127.0.0.1:8000/nurse').flush(
+    http.expectOne('/nurse').flush(
       {
         success: false,
         message: 'Datos de la enfermera inválidos',
