@@ -43,14 +43,14 @@
           <div class="summary-stat">
             <span class="stat-label">Profesionales</span>
             <strong class="stat-value">
-              {{ totalNurses() !== null ? totalNurses() : 'Directorio' }}
+              {{ loadingStats() ? 'Cargando…' : (totalNurses() !== null ? totalNurses() : 'Directorio') }}
             </strong>
           </div>
           <div class="summary-divider" aria-hidden="true"></div>
           <div class="summary-stat">
             <span class="stat-label">En activo</span>
             <strong class="stat-value">
-              {{ activeNurses() !== null ? activeNurses() : 'Tiempo real' }}
+              {{ loadingStats() ? 'Cargando…' : (activeNurses() !== null ? activeNurses() : 'Tiempo real') }}
             </strong>
           </div>
         </div>

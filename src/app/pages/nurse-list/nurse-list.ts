@@ -32,6 +32,9 @@ export class NurseList implements OnInit {
   protected readonly sortField = signal<SortField>('id');
   protected readonly sortDirection = signal<SortDirection>('asc');
   protected readonly visibleCount = signal(PAGE_SIZE);
+  protected readonly currentPage = signal(1);
+  protected readonly hasMoreBackend = signal(true);
+  protected readonly loadingMore = signal(false);
 
   protected readonly hasActiveFilters = computed(
     () => this.statusFilter() !== 'all' || this.onlyFavorites(),
@@ -75,15 +78,18 @@ export class NurseList implements OnInit {
   );
 
   protected readonly hasMoreNurses = computed(
-    () => this.visibleCount() < this.filteredNurses().length,
+    () => this.visibleCount() < this.filteredNurses().length || this.hasMoreBackend(),
   );
 
   ngOnInit(): void {
     this.backend
-      .getNurses()
+      .getNursesPage(1, PAGE_SIZE)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
-        next: (nurses) => this.nurses.set(nurses),
+        next: (nurses) => {
+          this.nurses.set(nurses);
+          this.hasMoreBackend.set(nurses.length === PAGE_SIZE);
+        },
         error: (error: Error) => this.loadError.set(error.message),
       });
   }
@@ -123,6 +129,26 @@ export class NurseList implements OnInit {
   }
 
   protected showMore(): void {
-    this.visibleCount.update((current) => current + PAGE_SIZE);
+    if (this.visibleCount() < this.filteredNurses().length) {
+      this.visibleCount.update((current) => current + PAGE_SIZE);
+      return;
+    }
+
+    if (!this.hasMoreBackend() || this.loadingMore()) return;
+
+    const nextPage = this.currentPage() + 1;
+    this.loadingMore.set(true);
+    this.backend
+      .getNursesPage(nextPage, PAGE_SIZE)
+      .pipe(finalize(() => this.loadingMore.set(false)))
+      .subscribe({
+        next: (more) => {
+          this.nurses.update((current) => current.concat(more));
+          this.currentPage.set(nextPage);
+          this.hasMoreBackend.set(more.length === PAGE_SIZE);
+          this.visibleCount.update((current) => current + PAGE_SIZE);
+        },
+        error: (error: Error) => this.loadError.set(error.message),
+      });
   }
 }

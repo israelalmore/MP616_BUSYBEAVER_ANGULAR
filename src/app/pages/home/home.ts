@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { catchError, of } from 'rxjs';
+import { catchError, finalize, of } from 'rxjs';
 import { Icon } from '../../atoms/icon/icon';
 import { AuthService } from '../../core/auth.service';
 import { BackendService } from '../../core/backend.service';
@@ -21,6 +21,7 @@ export class Home implements OnInit {
 
   protected readonly totalNurses = signal<number | null>(null);
   protected readonly activeNurses = signal<number | null>(null);
+  protected readonly loadingStats = signal(false);
 
   protected readonly searchQuery = new FormControl('', { nonNullable: true });
   protected readonly searchForm = new FormGroup({ query: this.searchQuery });
@@ -38,15 +39,17 @@ export class Home implements OnInit {
   ngOnInit(): void {
     if (!this.backend) return;
 
+    this.loadingStats.set(true);
     this.backend
-      .getNurses()
-      .pipe(catchError(() => of(null)))
-      .subscribe((nurses) => {
-        if (!nurses) return;
-        this.totalNurses.set(nurses.length);
-        this.activeNurses.set(
-          nurses.filter((nurse) => nurse.status?.trim().toLowerCase() === 'active').length,
-        );
+      .getNurseStats()
+      .pipe(
+        catchError(() => of(null)),
+        finalize(() => this.loadingStats.set(false)),
+      )
+      .subscribe((stats) => {
+        if (!stats) return;
+        this.totalNurses.set(stats.total);
+        this.activeNurses.set(stats.active);
       });
   }
 
