@@ -34,6 +34,11 @@ interface LoginResponse {
   nurse?: { id?: number | string };
 }
 
+export interface NurseStats {
+  total: number;
+  active: number;
+}
+
 const NURSE_PAGE_SIZE = 100;
 
 @Injectable({ providedIn: 'root' })
@@ -90,6 +95,29 @@ export class BackendService {
         map((record) => new Nurse(record)),
         tap(() => this.invalidateNursesCache()),
         catchError((error: unknown) => throwError(() => this.toUserError(error, false, true))),
+      );
+  }
+
+  getNurseStats(): Observable<NurseStats> {
+    const configurationError = this.getConfigurationError();
+    if (configurationError) return throwError(() => configurationError);
+
+    return this.http
+      .get<NurseStats>(`${this.apiUrl}/nurse/stats`, { withCredentials: true })
+      .pipe(catchError((error: unknown) => throwError(() => this.toUserError(error))));
+  }
+
+  getNursesPage(page: number, limit = 24): Observable<Nurse[]> {
+    const configurationError = this.getConfigurationError();
+    if (configurationError) return throwError(() => configurationError);
+
+    return this.http
+      .get<NurseRecord[]>(`${this.apiUrl}/nurse/index?page=${page}&limit=${limit}`, {
+        withCredentials: true,
+      })
+      .pipe(
+        map((records) => records.map((record) => new Nurse(record))),
+        catchError((error: unknown) => throwError(() => this.toUserError(error))),
       );
   }
 

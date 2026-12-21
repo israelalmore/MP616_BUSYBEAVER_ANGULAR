@@ -162,7 +162,7 @@
         (favoriteToggled)="toggleFavorite($event)"
       />
 
-      @if (filteredNurses().length > visibleNurses().length || visibleCount() > 24) {
+      @if (hasMoreNurses() || visibleCount() > 24) {
         <div class="pagination-bar">
           <span class="pagination-info">
             Mostrando <strong>{{ visibleNurses().length }}</strong> de <strong>{{ filteredNurses().length }}</strong> profesionales
